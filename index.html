@@ -1,12 +1,93 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=curso-pcp/index.html">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Power BI para PCP e Estoque</title>
+<link rel="stylesheet" href="assets/estilo.css">
 </head>
-<body>
-<p>Redirecionando para o <a href="curso-pcp/index.html">curso Power BI para PCP e Estoque</a>…</p>
-</body>
-</html>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Curso prático · do básico ao avançado</div>
+  <h1>Power BI para PCP e Estoque</h1>
+  <p>Aprenda Power BI respondendo às perguntas que o chão de fábrica faz todos os dias: vamos atender os pedidos? Estamos cumprindo o plano? O que vai faltar? Onde o dinheiro está parado?</p>
+</header>
+
+<div class="quadro"><span class="rotulo">Por onde começar</span>
+Siga os módulos na ordem, a partir do <a href="modulo-01.html">Módulo 1</a>: cada um usa o que o anterior ensinou. Consulte os <a href="apendices.html">apêndices</a> sempre que precisar. Quem for ensinar tem um <a href="guia-instrutor.html">guia do instrutor</a>.</div>
+
+<h2 id="empresa">A empresa do curso</h2>
+<p>A <strong>Aurora Móveis Corporativos</strong> é uma indústria fictícia que <strong>produz para estoque</strong>: fabrica cadeiras, mesas e estantes, guarda os produtos na Expedição e atende os pedidos de 15 clientes. Os dados vão de <strong>01/01/2025 a 31/10/2026</strong>.</p>
+
+<figure>
+<svg viewBox="0 0 900 150" role="img" aria-label="Fluxo: compras, almoxarifado de matéria-prima, três linhas de produção, expedição e clientes">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#566574"/></marker></defs>
+  <g fill="#e8f1f8" stroke="#184e77">
+    <rect x="5" y="35" width="140" height="70" rx="8"/><rect x="195" y="35" width="140" height="70" rx="8"/><rect x="385" y="35" width="140" height="70" rx="8"/><rect x="575" y="35" width="140" height="70" rx="8"/><rect x="765" y="35" width="130" height="70" rx="8"/>
+  </g>
+  <g text-anchor="middle" font-size="15" font-weight="600" fill="#17212b">
+    <text x="75" y="66">Compras</text><text x="265" y="66">Almoxarifado</text><text x="455" y="66">Produção</text><text x="645" y="66">Expedição</text><text x="830" y="66">Clientes</text>
+  </g>
+  <g text-anchor="middle" font-size="12" fill="#566574">
+    <text x="75" y="88">8 fornecedores</text><text x="265" y="88">12 matérias-primas</text><text x="455" y="88">3 linhas</text><text x="645" y="88">6 produtos acabados</text><text x="830" y="88">15 clientes</text>
+    <text x="265" y="130">fCompras → entrada</text><text x="455" y="130">fProducao · fPlanoProducao</text><text x="740" y="130">fDemanda → saída</text>
+  </g>
+  <g stroke="#566574" stroke-width="2" marker-end="url(#s)"><path d="M147 70H191"/><path d="M337 70H381"/><path d="M527 70H571"/><path d="M717 70H761"/></g>
+</svg>
+<figcaption>Toda entrada e saída de material também é registrada em <strong>fMovimentos</strong>. O saldo de estoque é a soma desse histórico.</figcaption>
+</figure>
+
+<h2 id="perguntas">Perguntas que você vai saber responder</h2>
+<div class="cartoes">
+  <div class="cartao"><h3>Atendimento</h3><p>Que percentual da quantidade pedida foi entregue? As entregas saíram no prazo (OTIF)?</p></div>
+  <div class="cartao"><h3>Planejamento</h3><p>A produção aderiu ao plano? Em quais grupos e meses ficou abaixo?</p></div>
+  <div class="cartao"><h3>Estoque</h3><p>Qual é o saldo e o valor parado? O que está abaixo do estoque de segurança? Qual é a cobertura em dias?</p></div>
+  <div class="cartao"><h3>Chão de fábrica</h3><p>Quanto virou refugo? Qual é o OEE de cada linha? Quantas ordens atrasaram?</p></div>
+  <div class="cartao"><h3>Suprimentos</h3><p>Os fornecedores cumprem o prazo? Quais compras estão em aberto?</p></div>
+  <div class="cartao"><h3>Priorização</h3><p>Quais itens são classe A e merecem controle mais rigoroso?</p></div>
+</div>
+
+<h2 id="bases">Bases de prática</h2>
+<ul>
+  <li><a href="dados/Base_PCP_Estoque.xlsx">Base_PCP_Estoque.xlsx</a>: base principal, com 11 tabelas.</li>
+  <li><a href="dados/Exercicio_Limpeza_PCP.xlsx">Exercicio_Limpeza_PCP.xlsx</a>: dados propositalmente sujos, com 3 abas (Módulo 3).</li>
+  <li><a href="dados/MovimentosMensais_2025.zip">MovimentosMensais_2025.zip</a>: 12 arquivos CSV no formato brasileiro (Módulo 2).</li>
+</ul>
+<p>Prefixos: <strong>d</strong> = dimensão (descreve), <strong>f</strong> = fato (registra eventos), <strong>b</strong> = ponte ou estrutura (liga itens entre si).</p>
+
+<div class="tabela"><table>
+<tr><th>Tabela</th><th class="n">Linhas</th><th>Uma linha representa</th><th>Colunas principais</th></tr>
+<tr><td>dItens</td><td class="n">18</td><td>Um item (produto acabado ou matéria-prima)</td><td>ItemID, CodItem, Item, Tipo, Grupo, Unidade, CustoPadrao, LeadTimeDias, TempoPadraoMin, EstoqueSeguranca, LoteMinimo</td></tr>
+<tr><td>dDepositos</td><td class="n">2</td><td>Um depósito</td><td>DepositoID, Deposito, TipoDeposito</td></tr>
+<tr><td>dLinhas</td><td class="n">3</td><td>Uma linha de produção</td><td>LinhaID, Linha, Setor, EmailResponsavel</td></tr>
+<tr><td>dFornecedores</td><td class="n">8</td><td>Um fornecedor</td><td>FornecedorID, Fornecedor, UF</td></tr>
+<tr><td>dClientes</td><td class="n">15</td><td>Um cliente</td><td>ClienteID, Cliente, UF, Regiao</td></tr>
+<tr><td>bEstrutura</td><td class="n">37</td><td>Um componente de um produto (BOM)</td><td>ItemPaiID, ComponenteID, QtdPorUnidade</td></tr>
+<tr><td>fMovimentos</td><td class="n">11.689</td><td>Uma movimentação de estoque</td><td>MovimentoID, Data, ItemID, DepositoID, TipoMovimento, Quantidade (+ entra, − sai), Documento</td></tr>
+<tr><td>fDemanda</td><td class="n">6.650</td><td>Uma linha de pedido de venda</td><td>Pedido, DataPedido, DataPrometida, DataEntrega, ItemID, ClienteID, QtdPedida, QtdAtendida, PrecoUnitario, Status</td></tr>
+<tr><td>fProducao</td><td class="n">719</td><td>Uma ordem de produção (OP)</td><td>OP, DataAbertura, DataPrevista, DataConclusao, ItemID, LinhaID, QtdPlanejada, QtdBoa, QtdRefugo, HorasProgramadas, HorasParadas, Status</td></tr>
+<tr><td>fPlanoProducao</td><td class="n">132</td><td>O plano de um produto em um mês</td><td>Mes, ItemID, QtdPlano</td></tr>
+<tr><td>fCompras</td><td class="n">385</td><td>Uma ordem de compra</td><td>OrdemCompra, DataPedido, DataPrevista, DataRecebimento, ItemID, FornecedorID, Quantidade, PrecoUnitario</td></tr>
+</table></div>
+
+<div class="quadro chao"><span class="rotulo">Regras do negócio embutidas nos dados</span>
+<ul>
+<li>O consumo de matéria-prima é lançado quando a OP é encerrada (<em>backflush</em>): BOM × (quantidade boa + refugo).</li>
+<li>Pedidos sem estoque suficiente na expedição são atendidos parcialmente ou não são atendidos. O restante <strong>não</strong> fica pendente.</li>
+<li>Status <em>Em Aberto</em> indica pedido ainda não expedido na data de corte. Ele não deve penalizar o nível de atendimento.</li>
+<li>O primeiro lançamento de cada item é o <em>Saldo Inicial</em>, em 01/01/2025.</li>
+</ul></div>
+
+<h2 id="metodo">Como estudar</h2>
+<p>Cada módulo segue o mesmo roteiro:</p>
+<ol>
+<li><strong>Situação-problema:</strong> a pergunta de PCP que justifica o assunto.</li>
+<li><strong>Conceito:</strong> explicação curta, com figura ou tabela.</li>
+<li><strong>Passo a passo:</strong> faça no seu computador enquanto lê.</li>
+<li><strong>Preveja antes de conferir:</strong> diga o que espera ver e só então abra a resposta.</li>
+<li><strong>Exercício com gabarito:</strong> compare os seus números com os esperados.</li>
+<li><strong>Checklist:</strong> avance quando conseguir explicar cada item com as próprias palavras.</li>
+</ol>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>
