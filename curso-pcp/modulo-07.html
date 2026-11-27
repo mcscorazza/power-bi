@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 7 · Visualizações e filtros</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 7 · Relatórios</div>
+  <h1>Visualizações, filtros e formatação</h1>
+  <p>Escolha o gráfico a partir da pergunta e destaque o que exige ação.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Escolher o visual adequado a cada pergunta.</li><li>Usar segmentações, filtros e interações.</li><li>Criar semáforos de cobertura com formatação condicional.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">A planilha de 40 colunas</span><p>O relatório de estoque tem tudo, e por isso ninguém acha nada. O supervisor quer saber em segundos <strong>o que precisa de ação hoje</strong>.</p></div>
+
+<h2 id="escolha">7.1 Pergunta primeiro, gráfico depois</h2>
+<div class="tabela"><table>
+<tr><th>Pergunta</th><th>Visual</th><th>Evite</th></tr>
+<tr><td>Quanto vale o estoque hoje?</td><td>Cartão</td><td>Gráfico para um único número</td></tr>
+<tr><td>Quais itens têm menor cobertura?</td><td>Barras ordenadas</td><td>Pizza</td></tr>
+<tr><td>Como evoluiu o valor em estoque?</td><td>Linhas</td><td>Barras horizontais para tempo</td></tr>
+<tr><td>Plano contra produzido por mês</td><td>Colunas agrupadas, ou colunas e linha</td><td>Dois cartões soltos</td></tr>
+<tr><td>Por que o saldo mudou no mês?</td><td>Cascata por tipo de movimento</td><td>Tabela de diferenças</td></tr>
+<tr><td>Quais fornecedores atrasam?</td><td>Barras ordenadas</td><td>Medidores, um por fornecedor</td></tr>
+<tr><td>Consumo e valor têm relação?</td><td>Dispersão</td><td>Linhas com dois eixos</td></tr>
+<tr><td>Preciso agir item a item</td><td>Tabela ou matriz</td><td>Gráfico sem os números</td></tr>
+</table></div>
+<h3>Preveja antes de conferir</h3>
+<p>Que visual mostra a participação de 12 matérias-primas no valor consumido?</p>
+<details><summary>Ver resposta</summary><p>Barras ordenadas, eventualmente com a linha de percentual acumulado (Pareto). Uma rosca com 12 fatias não permite comparar.</p></details>
+
+<h2 id="anatomia">7.2 Os visuais principais</h2>
+<div class="tabela"><table>
+<tr><th>Visual</th><th>Dica de montagem</th></tr>
+<tr><td>Cartão</td><td>Formate unidade e casas decimais. O visual de cartão atual aceita rótulos de referência</td></tr>
+<tr><td>Barras e colunas</td><td>Dimensão no eixo, medida nos valores. Ordene pelo menu do visual. Em colunas e barras, o eixo começa em zero</td></tr>
+<tr><td>Linhas</td><td>Use datas da dCalendario. Em visão mensal, prefira Ano e Mês no eixo</td></tr>
+<tr><td>Matriz</td><td>Hierarquia Tipo &gt; Grupo &gt; Item nas linhas, com expandir e recolher</td></tr>
+<tr><td>Cascata</td><td>Categoria = <code>fMovimentos[TipoMovimento]</code>; valor = quantidade, <strong>com um único item filtrado</strong></td></tr>
+<tr><td>Dispersão</td><td>Um ponto por item: consumo no X e cobertura no Y</td></tr>
+</table></div>
+<p>Regra geral: <strong>dimensões nos eixos e na legenda; medidas nos valores.</strong></p>
+
+<h2 id="filtros">7.3 Segmentações e painel de filtros</h2>
+<div class="tabela"><table>
+<tr><th>Recurso</th><th>Quem controla</th><th>Exemplo</th></tr>
+<tr><td>Segmentação de dados</td><td>O leitor</td><td>Grupo, depósito, mês</td></tr>
+<tr><td>Filtro neste visual</td><td>O autor</td><td>Os 5 itens de menor cobertura</td></tr>
+<tr><td>Filtro nesta página</td><td>O autor</td><td>Tipo = Produto Acabado</td></tr>
+<tr><td>Filtro em todas as páginas</td><td>O autor</td><td>Ocultar itens inativos</td></tr>
+</table></div>
+<p>Estilos de segmentação: botões (poucas opções), lista, suspensa, intervalo e data relativa. Sincronize entre páginas em <strong>Exibir &gt; Sincronizar segmentações</strong>.</p>
+<div class="quadro alerta"><span class="rotulo">Data relativa em dados com corte</span>“Últimos 30 dias” é relativo a <strong>hoje</strong>, não à última carga. Se a base parar de atualizar, o visual pode ficar vazio. Mostre sempre a data de referência.</div>
+
+<h2 id="condicional">7.4 Formatação condicional</h2>
+<p>Há três modos: <strong>escala de cores</strong>, <strong>regras</strong> e <strong>valor do campo</strong>. Este último usa uma medida, e a regra fica em um só lugar.</p>
+<pre><code>Cor Cobertura =
+VAR _Cob = [Cobertura (dias)]
+VAR _LT = SELECTEDVALUE(dItens[LeadTimeDias])
+RETURN
+    IF(
+        NOT ISBLANK(_Cob),
+        SWITCH(
+            TRUE(),
+            _Cob &lt; _LT, "#C62828",
+            _Cob &lt; _LT * 1.5, "#F9A825",
+            "#2E7D32"
+        )
+    )</code></pre>
+<pre><code>Situação Cobertura =
+VAR _Cob = [Cobertura (dias)]
+VAR _LT = SELECTEDVALUE(dItens[LeadTimeDias])
+RETURN
+    IF(
+        NOT ISBLANK(_Cob),
+        SWITCH(
+            TRUE(),
+            _Cob &lt; _LT, "● Crítico",
+            _Cob &lt; _LT * 1.5, "▲ Atenção",
+            "✓ Adequado"
+        )
+    )</code></pre>
+<p>Em um visual com <code>Item</code> nas linhas, <code>SELECTEDVALUE</code> encontra o lead time do item. Adicione a coluna de texto: <strong>cor nunca deve ser o único sinal</strong>.</p>
+<div class="quadro"><span class="rotulo">Regra de exemplo</span>Os limites de 1× e 1,5× o lead time são didáticos. Valide a política com o PCP; excesso de cobertura também é um problema e pode ganhar uma faixa própria.</div>
+<p>Barras de dados e ícones completam a matriz sem exigir outro gráfico.</p>
+
+<h2 id="interacoes">7.5 Interação entre visuais</h2>
+<p>Um clique <strong>filtra</strong> ou <strong>destaca</strong> os demais visuais. Em <strong>Formato &gt; Editar interações</strong>, escolha filtrar, destacar ou nenhum para cada par. Teste todos os cliques antes de entregar.</p>
+
+<h2 id="exercicio">Exercício: duas páginas</h2>
+<h3>Página 1 · Atendimento e produção</h3>
+<ol>
+<li>Cartões: Nível de Atendimento, OTIF, Aderência ao Plano e Refugo.</li>
+<li>Colunas por mês: Qtd Planejada e Qtd Produzida.</li>
+<li>Linha: Qtd Pedida e Qtd Pedida AA Comparável.</li>
+<li>Barras: OTIF por cliente, em ordem crescente.</li>
+<li>Segmentações: Ano e Grupo (filtre a página para Produto Acabado).</li>
+</ol>
+<h3>Página 2 · Estoque</h3>
+<ol>
+<li>Cartões: Valor em Estoque e Itens Abaixo da Segurança.</li>
+<li>Linha: Valor em Estoque por mês.</li>
+<li>Barras: Valor em Estoque por Grupo.</li>
+<li>Matriz: Item, Saldo, EstoqueSeguranca, Cobertura, Situação, com a cor aplicada por valor do campo.</li>
+<li>Cascata por TipoMovimento, com segmentação de Item em <strong>seleção única</strong> e obrigatória.</li>
+</ol>
+<details><summary>Como validar</summary>
+<ul><li>Sem filtros, os cartões da página 1 mostram 93,81%, 81,61%, 92,04% e 2,69%.</li>
+<li>No estado atual da página 2: R$ 267.562,36 e 5 itens.</li>
+<li>Com Ano 2026 e Mês out. e filtro de Produto Acabado, 5 itens aparecem como críticos e a Cadeira Giratória como atenção.</li>
+<li>Na cascata sem filtro de data, o total do item é igual ao saldo atual. Se você filtrar um mês, a cascata mostrará só a <strong>variação</strong> do mês, não o saldo.</li></ul></details>
+<p>Ainda não busque a aparência perfeita. Salve como <code>Modulo07_Visuais.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Erro</th><th>Correção</th></tr>
+<tr><td>Somar KG, M e UN em um cartão</td><td>Use valor em R$ ou separe por unidade</td></tr>
+<tr><td>Eixo de colunas sem começar em zero</td><td>Restaure o zero</td></tr>
+<tr><td>Muitas cores sem significado</td><td>Reserve cor forte para exceções</td></tr>
+<tr><td>Número estranho</td><td>Antes de culpar a medida, revise os filtros da página e do visual</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Escolho o visual pela pergunta.</li>
+<li>Diferencio segmentação e filtro do autor.</li>
+<li>Aplico cor por medida, com um segundo sinal.</li>
+<li>Edito e testo as interações.</li>
+<li>Validei os números das duas páginas.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 3 · Power Query</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 3 · Fundamentos</div>
+  <h1>Power Query: limpeza e transformação</h1>
+  <p>Transforme um relatório de estoque bagunçado em uma tabela confiável, uma única vez. Nas próximas atualizações, o tratamento se repete sozinho.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Diagnosticar problemas antes de corrigir.</li><li>Padronizar textos, datas e números.</li><li>Converter um plano com meses em colunas.</li><li>Distinguir mesclar de acrescentar.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Posição de estoque do ERP</span><p>O relatório vem com título, linhas vazias, total no rodapé, duplicidades, códigos com espaços e números como texto. Somar a coluna do jeito que está produz o dobro ou erro.</p></div>
+
+<h2 id="conceito">3.1 O gravador de etapas</h2>
+<p>Abra com <strong>Início &gt; Transformar dados</strong>. Cada ação é gravada em <strong>Etapas Aplicadas</strong> e repetida, em ordem, a cada atualização. O arquivo original não é alterado.</p>
+<p>A tela tem a lista de <strong>Consultas</strong>, a <strong>prévia</strong> dos dados, as <strong>Etapas Aplicadas</strong> e a <strong>barra de fórmulas</strong>, que mostra o código M.</p>
+
+<h2 id="diagnostico">3.2 Diagnostique antes de mexer</h2>
+<p>Em <strong>Exibir</strong>, ative <strong>Qualidade da coluna</strong>, <strong>Distribuição da coluna</strong> e <strong>Perfil da coluna</strong>. No rodapé, mude o perfil para <strong>conjunto de dados inteiro</strong>.</p>
+<h3>Preveja antes de conferir</h3>
+<p>Abra a aba <code>Estoque_Sujo</code> no Excel. Antes de ler a resposta, liste todos os problemas que encontrar.</p>
+<details><summary>Ver lista</summary><ul>
+<li>Três linhas antes do cabeçalho.</li><li>Datas em dois formatos de texto (31/12/2025 e 2025-12-31).</li><li>Códigos com espaços e em minúsculas.</li><li>Descrições e depósitos com caixa e espaços inconsistentes.</li><li>“-” onde não há saldo informado.</li><li>Custo como texto, com “R$”.</li><li>Linhas duplicadas e linhas vazias.</li><li>Linha de TOTAL no fim.</li></ul></details>
+
+<h2 id="tipos">3.3 Tipos de dados</h2>
+<div class="tabela"><table>
+<tr><th>Tipo</th><th>Use para</th><th>Cuidado</th></tr>
+<tr><td>Texto</td><td>Códigos de item, lotes, documentos</td><td>Zeros à esquerda se perdem como número</td></tr>
+<tr><td>Número inteiro</td><td>Quantidades que nunca são fracionadas, IDs</td><td>Perde casas decimais</td></tr>
+<tr><td>Número decimal</td><td>Quantidades em kg, m e m²</td><td>Pequenas diferenças de ponto flutuante</td></tr>
+<tr><td>Decimal fixo (moeda)</td><td>Custos e preços</td><td>Limitado a 4 casas</td></tr>
+<tr><td>Data</td><td>Movimentações, prazos</td><td>Converta texto com a localidade certa</td></tr>
+</table></div>
+<div class="quadro alerta"><span class="rotulo">Armadilha do tipo automático</span>O Power Query pode criar a etapa <em>Tipo Alterado</em> logo no começo. Apague-a e defina os tipos depois da limpeza.</div>
+
+<h2 id="ferramentas">3.4 Caixa de ferramentas</h2>
+<div class="tabela"><table>
+<tr><th>Problema</th><th>Ferramenta</th></tr>
+<tr><td>Linhas de título</td><td>Remover Linhas Superiores + Usar a Primeira Linha como Cabeçalhos</td></tr>
+<tr><td>Linhas vazias ou total</td><td>Remover Linhas Vazias, ou filtrar a coluna</td></tr>
+<tr><td>Espaços e caracteres invisíveis</td><td>Formatar &gt; Cortar e Limpar</td></tr>
+<tr><td>Caixa inconsistente</td><td>Formatar &gt; MAIÚSCULAS, minúsculas ou Cada Palavra em Maiúscula</td></tr>
+<tr><td>“-” ou “N/A”</td><td>Substituir Valores por <code>null</code></td></tr>
+<tr><td>Células que repetem a de cima</td><td>Preencher &gt; Para Baixo</td></tr>
+<tr><td>Duas informações juntas</td><td>Dividir Coluna</td></tr>
+<tr><td>Linhas repetidas</td><td>Remover Duplicatas, com todas as colunas relevantes selecionadas</td></tr>
+<tr><td>Colunas desnecessárias</td><td><strong>Escolher Colunas</strong>, que mantém só o que você definiu</td></tr>
+</table></div>
+<div class="quadro"><span class="rotulo">Vazio não é zero</span>Um saldo “-” significa, aqui, <strong>não informado</strong>. Trocar por zero criaria uma falsa ruptura. Confirme o significado com quem gera o relatório.</div>
+
+<h2 id="unpivot">3.5 Remover dinamização (unpivot)</h2>
+<p>O plano de produção costuma ter um mês em cada coluna:</p>
+<div class="tabela"><table><tr><th>Código</th><th class="n">Jan</th><th class="n">Fev</th></tr><tr><td>PA-001</td><td class="n">750</td><td class="n">930</td></tr></table></div>
+<p>Para analisar no tempo, precisa de uma linha por item e mês (valores ilustrativos):</p>
+<div class="tabela"><table><tr><th>Código</th><th>Mês</th><th class="n">QtdPlano</th></tr><tr><td>PA-001</td><td>Jan</td><td class="n">750</td></tr><tr><td>PA-001</td><td>Fev</td><td class="n">930</td></tr></table></div>
+<p>Selecione <code>Código</code> e <code>Item</code>, clique com o direito e escolha <strong>Remover Dinamização de Outras Colunas</strong>. Assim, colunas novas de meses também são tratadas.</p>
+<div class="quadro ok"><span class="rotulo">Regra</span>Se os <strong>nomes das colunas são valores</strong> (meses, depósitos, produtos), faça unpivot.</div>
+
+<h2 id="combinar">3.6 Acrescentar e mesclar</h2>
+<div class="tabela"><table>
+<tr><th>Operação</th><th>O que faz</th><th>Exemplo</th></tr>
+<tr><td><strong>Acrescentar</strong></td><td>Empilha: mais linhas</td><td>Movimentos da planta A + planta B</td></tr>
+<tr><td><strong>Mesclar</strong></td><td>Emparelha por uma chave: mais colunas</td><td>Trazer o endereço do cadastro para o item</td></tr>
+</table></div>
+<p>Junções úteis: <strong>externa esquerda</strong> (mantém tudo da primeira), <strong>interna</strong> (só o que casa) e <strong>anti-esquerda</strong> (o que não casa, ótima para achar <em>códigos sem cadastro</em>).</p>
+<p>Em um modelo em estrela, normalmente você <strong>não</strong> precisa mesclar dimensões nas fatos: o relacionamento faz esse papel.</p>
+
+<h2 id="outros">3.7 Colunas, agrupamento e organização</h2>
+<ul>
+<li><strong>Coluna Condicional</strong>, <strong>Coluna de Exemplos</strong> e <strong>Coluna Personalizada</strong>. O M diferencia maiúsculas: <code>Text.Upper</code> funciona; <code>text.upper</code> não.</li>
+<li><strong>Agrupar Por</strong> resume linhas. Use com cuidado para não perder detalhe necessário.</li>
+<li><strong>Referenciar</strong> parte do resultado de outra consulta; <strong>Duplicar</strong> copia as etapas.</li>
+<li>Desabilite a carga de consultas auxiliares e organize-as em grupos.</li>
+<li>Renomeie etapas importantes. Não esconda erros com <em>Substituir Erros</em> sem entender a causa.</li>
+</ul>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<p>Use <code>Exercicio_Limpeza_PCP.xlsx</code>, uma consulta para cada aba.</p>
+<h3>A) Estoque_Sujo</h3>
+<p>Meta: Data, Código, Depósito, Saldo, Custo Unitário e uma coluna <strong>Valor</strong>. Tente sozinho antes de abrir o roteiro.</p>
+<details><summary>Ver roteiro</summary><ol>
+<li>Apague <em>Tipo Alterado</em> e, se houver, o cabeçalho promovido automaticamente.</li>
+<li>Remova as 3 linhas superiores e promova o cabeçalho.</li>
+<li>Remova linhas vazias e filtre a linha cuja data é <code>TOTAL</code>.</li>
+<li>Código: Cortar e MAIÚSCULAS.</li>
+<li>Depósito: crie uma coluna condicional ou personalizada e substitua a original:
+<pre><code>if Text.Contains(Text.Lower([Depósito]), "exped")
+then "Expedição PA" else "Almoxarifado MP"</code></pre></li>
+<li>Remova a coluna <code>Descrição</code>. A descrição oficial vem do cadastro, pelo código.</li>
+<li>Saldo: substitua <code>-</code> por <code>null</code>. Custo: substitua <code>R$ </code> por nada.</li>
+<li>Altere Data, Saldo e Custo <strong>usando a localidade</strong> pt-BR.</li>
+<li>Remova duplicatas com todas as colunas selecionadas.</li>
+<li>Adicione <code>Valor = [Saldo] * [#"Custo Unitário"]</code> e defina como decimal fixo.</li></ol>
+<p>Em um caso real, antes da condicional, confira todos os depósitos existentes: o <em>else</em> classificaria um terceiro depósito como almoxarifado.</p></details>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Conferência</th><th class="n">Esperado</th></tr>
+<tr><td>Linhas de dados na origem (após o cabeçalho, com sujeira)</td><td class="n">66</td></tr>
+<tr><td>Linhas na tabela limpa</td><td class="n">60</td></tr>
+<tr><td>Soma de Saldo</td><td class="n">60.544,98</td></tr>
+<tr><td>Saldos nulos</td><td class="n">4</td></tr>
+<tr><td>Códigos distintos</td><td class="n">18</td></tr>
+<tr><td>Linhas / saldo do Almoxarifado MP</td><td class="n">36 / 38.118,35</td></tr>
+<tr><td>Linhas / saldo da Expedição PA</td><td class="n">24 / 22.426,63</td></tr></table></div>
+<p>A soma de saldos confere com a linha TOTAL do relatório. Ela serve apenas para validar a limpeza: mistura unidades e datas de posição, portanto <strong>não é um indicador</strong>.</p></details>
+
+<h3>B) Plano_Largo</h3>
+<details><summary>Ver gabarito</summary><p>Após o unpivot, renomeie para <code>Mês</code> e <code>QtdPlano</code>. São <strong>72 linhas</strong> e a soma é <strong>25.040</strong>. Janeiro soma 1.770 e dezembro, 1.630. Este arquivo é um exercício independente: não é o plano da base principal.</p></details>
+
+<h3>C) Itens_Cadastro</h3>
+<details><summary>Ver gabarito</summary><p>Divida a primeira coluna pelo delimitador <code> - </code> (com espaços), <strong>somente na ocorrência mais à esquerda</strong>: Código e Descrição. Dividir só por <code>-</code> quebraria “PA-001”. Divida Localização por <code>-</code> em Rua, Prateleira e Nível. Resultado: <strong>18 linhas e 5 colunas</strong>.</p></details>
+
+<h3>Bônus</h3>
+<ol>
+<li>Mescle Estoque_Sujo (limpo) com Itens_Cadastro por Código para trazer a descrição correta.</li>
+<li>Adicione uma linha na aba de origem, antes de TOTAL, salve o Excel e atualize. Ela deve chegar já tratada.</li>
+</ol>
+<p>Salve como <code>Modulo03_PowerQuery.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa e correção</th></tr>
+<tr><td>Erros nas datas</td><td>Tipo definido sem localidade ou cedo demais</td></tr>
+<tr><td>63 linhas em vez de 60</td><td>Duplicatas não removidas</td></tr>
+<tr><td>Menos de 60 linhas</td><td>Duplicatas removidas olhando só uma coluna, como Código</td></tr>
+<tr><td>Soma em dobro</td><td>Linha TOTAL ficou na tabela</td></tr>
+<tr><td>“Expedição Pa”</td><td>“Cada Palavra em Maiúscula” altera siglas. Use uma regra de padronização</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Explico o que são as Etapas Aplicadas.</li>
+<li>Diagnostico os dados antes de transformar.</li>
+<li>Diferencio vazio de zero.</li>
+<li>Sei quando fazer unpivot.</li>
+<li>Diferencio acrescentar de mesclar.</li>
+<li>Valido a limpeza com números de controle.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

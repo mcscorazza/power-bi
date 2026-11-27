@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 10 · Power BI Service</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 10 · Produção</div>
+  <h1>Power BI Service: publicar, atualizar e compartilhar</h1>
+  <p>Leve o painel à equipe, atualizado e com cada pessoa vendo o que deve ver.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Publicar e organizar o conteúdo.</li><li>Configurar a atualização e saber quando há necessidade de gateway.</li><li>Distribuir com funções, aplicativos e segurança por linha.</li></ul></div>
+<div class="quadro chao"><span class="rotulo">Licenças</span>Publicar e compartilhar exige conta corporativa ou escolar e, conforme o cenário, licença paga ou capacidade adequada. As regras mudam: confirme na documentação oficial. Sem acesso, estude os conceitos. <strong>Não publique dados da empresa sem autorização.</strong></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro alerta"><span class="rotulo">Segunda-feira</span><p>O painel está no seu computador. Você está de férias, e a reunião mostra números de duas semanas atrás.</p></div>
+
+<h2 id="publicar">10.1 Publicar</h2>
+<p>Em <strong>Início &gt; Publicar</strong>, escolha o espaço de trabalho. Surgem dois itens: o <strong>relatório</strong> (páginas) e o <strong>modelo semântico</strong> (dados e medidas). Atualização e segurança por linha são configuradas no modelo.</p>
+<p>Defina o Desktop, ou o projeto versionado, como <strong>fonte da verdade</strong>. Evite editar o mesmo conteúdo em dois lugares.</p>
+
+<h2 id="funcoes">10.2 Funções no espaço de trabalho</h2>
+<div class="tabela"><table>
+<tr><th>Função</th><th>Resumo</th><th>Quem, na Aurora</th></tr>
+<tr><td>Administrador</td><td>Controle total</td><td>Responsável por BI e um substituto</td></tr>
+<tr><td>Membro</td><td>Publica, edita e pode compartilhar</td><td>Analistas que mantêm o conteúdo</td></tr>
+<tr><td>Colaborador</td><td>Publica e edita</td><td>Desenvolvedores sem gestão de acesso</td></tr>
+<tr><td>Visualizador</td><td>Consome</td><td>Gestores e supervisores</td></tr>
+</table></div>
+<p><strong>Poucos editam, muitos visualizam.</strong> Tenha mais de um administrador.</p>
+
+<h2 id="atualizar">10.3 Atualização agendada</h2>
+<figure>
+<svg viewBox="0 0 900 190" role="img" aria-label="Fonte em nuvem conecta direto ao Service; fonte local passa por um gateway">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#184e77"/></marker></defs>
+  <g fill="#e8f1f8" stroke="#184e77"><rect x="10" y="15" width="260" height="60" rx="8"/><rect x="10" y="115" width="260" height="60" rx="8"/><rect x="680" y="65" width="210" height="60" rx="8"/></g>
+  <rect x="380" y="115" width="190" height="60" rx="8" fill="#fff4de" stroke="#9a5b00"/>
+  <g text-anchor="middle" font-size="15" fill="#17212b"><text x="140" y="51">Nuvem: SharePoint, banco</text><text x="140" y="151">Local: arquivo, ERP interno</text><text x="475" y="151">Gateway</text><text x="785" y="101">Power BI Service</text></g>
+  <g stroke="#184e77" stroke-width="2" fill="none" marker-end="url(#s)"><path d="M272 45L676 85"/><path d="M272 145H376"/><path d="M572 145L676 108"/></g>
+</svg>
+<figcaption>Regra geral. Alguns cenários em nuvem, como fontes em redes privadas, também exigem gateway.</figcaption>
+</figure>
+<ol>
+<li>Nas configurações do modelo semântico, informe as <strong>credenciais</strong>.</li>
+<li>Para fonte local, instale o <strong>gateway de dados local</strong> (modo padrão para uso em equipe) em uma máquina que fique ligada e alcance a fonte.</li>
+<li>Defina frequência, fuso e horários. Há limite diário conforme a licença ou capacidade.</li>
+<li>Ligue a <strong>notificação de falha</strong> para mais de uma pessoa.</li>
+<li>Force uma atualização e confira o <strong>histórico</strong>.</li>
+</ol>
+<p>Agende <strong>depois</strong> do fechamento das rotinas do ERP. Atualizar no meio de uma carga pode mostrar dado parcial.</p>
+<h3>Preveja antes de conferir</h3>
+<p>A atualização terminou com sucesso, mas o painel não tem os dados de ontem. Cite duas causas possíveis.</p>
+<details><summary>Ver resposta</summary><p>A fonte não foi alimentada (exportação não rodou), o arquivo novo foi salvo em outra pasta, ou a atualização ocorreu antes da exportação. “Sucesso” significa que a carga rodou, não que os dados estão completos. Por isso o painel mostra a <strong>data de referência dos dados</strong>.</p></details>
+
+<h2 id="distribuir">10.4 Distribuir</h2>
+<div class="tabela"><table>
+<tr><th>Forma</th><th>Quando usar</th></tr>
+<tr><td><strong>Aplicativo</strong></td><td>Público maior, com navegação e publicação controlada</td></tr>
+<tr><td>Compartilhamento direto</td><td>Poucas pessoas, pontualmente</td></tr>
+<tr><td>Teams ou SharePoint</td><td>Onde a equipe já trabalha</td></tr>
+<tr><td>Assinatura</td><td>Resumo periódico por e-mail</td></tr>
+<tr><td>Analisar no Excel</td><td>Tabela dinâmica sobre o modelo oficial</td></tr>
+<tr><td>Exportar PDF/PowerPoint</td><td>Registro estático</td></tr>
+</table></div>
+<div class="quadro alerta"><span class="rotulo">Publicar na Web</span>Torna o conteúdo <strong>público para qualquer pessoa</strong>. Nunca use com dados internos ou confidenciais.</div>
+<p>No aplicativo, defina conteúdo, navegação e públicos. Alterações no espaço de trabalho chegam aos usuários quando o aplicativo é atualizado, mas os <strong>dados</strong> do modelo se atualizam independentemente.</p>
+
+<h2 id="rls">10.5 Segurança em nível de linha (RLS)</h2>
+<p>Cenário: cada supervisor vê somente a produção da sua linha. A coluna <code>dLinhas[EmailResponsavel]</code> tem endereços fictícios, como <code>supervisor.montagem@aurora.example</code>.</p>
+<h3>Estática</h3>
+<ol><li>Em <strong>Gerenciar funções</strong>, crie <code>Montagem</code> sobre dLinhas:
+<pre><code>[Setor] = "Montagem"</code></pre></li>
+<li>Teste com <strong>Exibir como</strong>.</li><li>Depois de publicar, associe pessoas à função na segurança do modelo.</li></ol>
+<h3>Dinâmica</h3>
+<pre><code>[EmailResponsavel] = USERPRINCIPALNAME()</code></pre>
+<p>Para testar, em <strong>Exibir como</strong>, marque <em>Outro usuário</em>, informe o e-mail fictício <strong>e</strong> marque a função. Em um caso real, mantenha os acessos em uma tabela gerenciada.</p>
+<h3>Preveja antes de conferir</h3>
+<p>Com a função Montagem ativa, o que acontece com a Qtd Planejada e o Valor em Estoque?</p>
+<details><summary>Ver resposta</summary>
+<p><strong>Não são filtrados.</strong> A RLS em dLinhas alcança apenas fProducao, a única tabela ligada a ela. Plano, demanda e estoque continuam completos.</p>
+<p>Se a restrição precisa abranger tudo, ela deve estar em uma dimensão que filtre todas as fatos envolvidas, ou em regras adicionais. <strong>Teste cada página e cada fato</strong>, não apenas a principal.</p></details>
+<ul>
+<li>A RLS restringe quem consome como Visualizador (inclusive por aplicativo). Quem edita o espaço de trabalho vê tudo.</li>
+<li>Ela filtra linhas, não esconde colunas. Para isso existe segurança em nível de objeto.</li>
+<li>Se houver exigência de sigilo, valide o desenho com a área de segurança.</li>
+</ul>
+
+<h2 id="governanca">10.6 Painéis, alertas e governança</h2>
+<ul>
+<li>Um <strong>painel</strong> do Service reúne blocos fixados. Alguns blocos permitem <strong>alertas</strong> de limite.</li>
+<li>Use nomes padronizados, como <code>PCP - Visão Semanal</code>.</li>
+<li>Endosse o modelo oficial e reaproveite-o em novos relatórios.</li>
+<li>Documente responsável, substituto, fontes, horários e definições.</li>
+<li>Aplique rótulos de confidencialidade conforme a política da empresa.</li>
+</ul>
+
+<h2 id="exercicio">Exercício</h2>
+<p>Faça somente em ambiente autorizado, com a base fictícia.</p>
+<ol>
+<li>Salve a base no OneDrive/SharePoint corporativo e conecte pelo conector de nuvem.</li>
+<li>Publique, configure a atualização e confira o histórico.</li>
+<li>Crie e teste a RLS dinâmica.</li>
+<li>Crie um aplicativo com um público de teste e abra no celular.</li>
+</ol>
+<details><summary>Gabarito da RLS (sem outros filtros)</summary>
+<p>OPs encerradas: Montagem (Linha 1) <strong>269</strong>, Marcenaria (Linha 2) <strong>197</strong> e Metalurgia (Linha 3) <strong>239</strong>. Para contar, filtre Status = Encerrada. Qtd Planejada permanece <strong>50.270</strong> em todas as funções.</p></details>
+<p>Salve como <code>Modulo10_Publicado.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Onde olhar</th></tr>
+<tr><td>Atualização falhou</td><td>Histórico, credenciais, caminho e gateway</td></tr>
+<tr><td>Usuário vê tudo apesar da RLS</td><td>Função no espaço, associação à função e tabelas que o filtro não alcança</td></tr>
+<tr><td>Usuário não abre</td><td>Acesso ao aplicativo e licenciamento</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Diferencio relatório de modelo semântico.</li>
+<li>Sei avaliar se preciso de gateway.</li>
+<li>Configuro alerta de falha e leio o histórico.</li>
+<li>Testo a RLS em todas as fatos.</li>
+<li>Sei por que não usar Publicar na Web.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

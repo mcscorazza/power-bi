@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 8 · Design e storytelling</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 8 · Relatórios</div>
+  <h1>Design e storytelling para painéis gerenciais</h1>
+  <p>Transforme uma página cheia de gráficos em um painel entendido em segundos e usado para decidir.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Escrever um briefing antes de construir.</li><li>Organizar a página em resumo, tendência e ação.</li><li>Usar cor, texto e espaço com intenção.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Reunião semanal de PCP</span><p>São 20 minutos. O grupo gasta 15 procurando o número certo e debatendo o que ele significa. Sobram 5 para decidir.</p></div>
+
+<h2 id="briefing">8.1 Comece pelo briefing</h2>
+<div class="tabela"><table>
+<tr><th>Pergunta</th><th>Exemplo da Aurora</th></tr>
+<tr><td>Quem usa?</td><td>Gerente industrial, PCP, compras e expedição</td></tr>
+<tr><td>Que decisão apoia?</td><td>O que priorizar na produção e quais compras acelerar</td></tr>
+<tr><td>Com que frequência?</td><td>Toda segunda-feira, em 20 minutos</td></tr>
+<tr><td>Onde é visto?</td><td>Projetor na reunião e celular no dia a dia</td></tr>
+<tr><td>Quais números importam?</td><td>Atendimento, OTIF, aderência, valor em estoque, itens críticos</td></tr>
+</table></div>
+<div class="tabela"><table>
+<tr><th>Tipo de painel</th><th>Foco</th><th>Na fábrica</th></tr>
+<tr><td>Estratégico</td><td>Poucos KPIs, metas e tendência</td><td>Resultado mensal para a diretoria</td></tr>
+<tr><td>Analítico</td><td>Investigar causas</td><td>Por que o OTIF caiu</td></tr>
+<tr><td>Operacional</td><td>Exceções e ações</td><td>Itens críticos e OPs atrasadas</td></tr>
+</table></div>
+<p>Não misture os três em uma mesma página.</p>
+
+<h2 id="piramide">8.2 Resumo, tendência, ação</h2>
+<figure>
+<svg viewBox="0 0 900 420" role="img" aria-label="Esqueleto: título e filtros no topo, quatro KPIs, dois gráficos de tendência e uma tabela de itens para ação">
+  <g fill="#184e77"><rect x="10" y="10" width="880" height="40" rx="6"/></g>
+  <g fill="#e8f1f8" stroke="#184e77"><rect x="10" y="62" width="212" height="80" rx="6"/><rect x="233" y="62" width="212" height="80" rx="6"/><rect x="456" y="62" width="212" height="80" rx="6"/><rect x="679" y="62" width="211" height="80" rx="6"/></g>
+  <g fill="#fff" stroke="#9aa8b5"><rect x="10" y="154" width="546" height="130" rx="6"/><rect x="567" y="154" width="323" height="130" rx="6"/></g>
+  <rect x="10" y="296" width="880" height="114" rx="6" fill="#fff4de" stroke="#9a5b00"/>
+  <g font-size="14" fill="#17212b" text-anchor="middle">
+    <text x="450" y="35" fill="#fff" font-weight="600">Título que conclui · data de atualização · filtros</text>
+    <text x="116" y="108">Atendimento</text><text x="339" y="108">OTIF</text><text x="562" y="108">Aderência</text><text x="784" y="108">Valor em estoque</text>
+    <text x="283" y="224">Tendência: plano × produzido por mês</text><text x="728" y="224">Cobertura por item</text>
+    <text x="450" y="358" font-weight="600">Ação: itens críticos (saldo, segurança, cobertura, lead time)</text>
+  </g>
+</svg>
+<figcaption>A leitura vai de cima para baixo: como estamos, para onde vamos e o que fazer.</figcaption>
+</figure>
+<p><strong>Teste dos 5 segundos:</strong> mostre a página por 5 segundos e pergunte “o que você viu?”. Se a resposta não incluir o essencial, simplifique.</p>
+
+<h2 id="layout">8.3 Layout, cores e texto</h2>
+<ul>
+<li>Página 16:9, margens iguais e alinhamento pelos comandos <strong>Alinhar</strong> e <strong>Distribuir</strong>.</li>
+<li>Título e filtros no mesmo lugar em todas as páginas.</li>
+<li>Uma cor principal, cinzas para contexto e cor de alerta <strong>somente</strong> para o que exige ação.</li>
+<li>Verde e vermelho acompanhados de ícone ou texto.</li>
+<li>Uma família de fonte e três níveis de tamanho: título, KPI e rótulos.</li>
+<li>Sem 3D, sombras pesadas ou grades desnecessárias.</li>
+</ul>
+<h3>Tema reaproveitável</h3>
+<p>Salve como <code>tema-aurora.json</code> e importe em <strong>Exibir &gt; Temas &gt; Procurar temas</strong>:</p>
+<pre><code>{
+  "name": "Aurora PCP",
+  "dataColors": ["#184E77", "#2E86C1", "#85C1E9", "#9AA5B1", "#C98A1B", "#5D6D7E"],
+  "background": "#FFFFFF",
+  "foreground": "#17212B",
+  "tableAccent": "#184E77",
+  "good": "#2E7D32",
+  "neutral": "#F9A825",
+  "bad": "#C62828"
+}</code></pre>
+
+<h2 id="kpi">8.4 KPIs que informam</h2>
+<p>Um número sozinho não diz se está bom. Cada cartão deve ter <strong>valor</strong>, <strong>rótulo</strong> e <strong>referência</strong> (meta ou período comparável). Como a base não tem metas de atendimento, registre-as como premissa:</p>
+<pre><code>Meta Atendimento % = 0.97</code></pre>
+<pre><code>Texto Atendimento =
+VAR _Dif = ([Nível de Atendimento %] - [Meta Atendimento %]) * 100
+RETURN
+    IF(
+        NOT ISBLANK([Nível de Atendimento %]),
+        IF(_Dif &gt;= 0, "▲ ", "▼ ")
+            &amp; FORMAT(ABS(_Dif), "0.0") &amp; " p.p. vs. meta"
+    )</code></pre>
+<p>A diferença entre percentuais é expressa em <strong>pontos percentuais (p.p.)</strong>. A meta de 97% é fictícia: em um projeto real, ela vem do negócio, idealmente de uma tabela por período.</p>
+
+<h2 id="historia">8.5 Storytelling</h2>
+<div class="tabela"><table>
+<tr><th>Título que apenas nomeia</th><th>Título que conclui</th></tr>
+<tr><td>Cobertura por item</td><td>5 produtos não cobrem o lead time</td></tr>
+<tr><td>Demanda por ano</td><td>Demanda cresce 11% no período comparável</td></tr>
+</table></div>
+<ul>
+<li>Um gráfico, uma mensagem.</li>
+<li>Deixe o contexto em cinza e destaque apenas o que conta a história.</li>
+<li>Título fixo com número fica errado quando o dado muda. Use fixo no rascunho e torne-o dinâmico no Módulo 9.</li>
+<li>Não afirme causas que os dados não mostram. Escreva a hipótese como hipótese e investigue.</li>
+</ul>
+
+<h2 id="estrutura">8.6 Estrutura do relatório</h2>
+<p>Resumo, páginas temáticas (Atendimento, Produção, Estoque, Suprimentos), páginas de detalhe e uma página <strong>Sobre</strong> com fontes, definições, premissas, responsável e data de atualização.</p>
+<h3>Data de atualização</h3>
+<p>No Power Query, crie uma <strong>Consulta em Branco</strong> chamada <code>dAtualizacao</code>:</p>
+<pre><code>#table(
+    type table [AtualizadoEm = datetime],
+    {{ DateTimeZone.RemoveZone(
+           DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), -3)) }}
+)</code></pre>
+<pre><code>Texto Atualização =
+"Atualizado em " &amp; FORMAT(MAX(dAtualizacao[AtualizadoEm]), "dd/MM/yyyy HH:mm")</code></pre>
+<p>O ajuste −3 converte o horário universal, usado no Service, para Brasília. Ajuste para outros fusos. Esse texto indica <strong>quando o modelo carregou</strong>; mostre também a <strong>última data dos movimentos</strong>, pois uma carga recente pode trazer dado antigo:</p>
+<pre><code>Texto Referência =
+"Dados até " &amp;
+FORMAT(CALCULATE(MAX(fMovimentos[Data]), REMOVEFILTERS()), "dd/MM/yyyy")</code></pre>
+
+<h2 id="celular">8.7 Celular e acessibilidade</h2>
+<ul>
+<li>Use o <strong>Layout do celular</strong> com KPIs, itens críticos e filtros essenciais.</li>
+<li>Preencha o texto alternativo e organize a ordem de tabulação.</li>
+<li>Garanta contraste e nunca dependa só de cor.</li>
+<li>Nomeie os objetos no <strong>Painel de Seleção</strong>.</li>
+<li>Para reaproveitar o layout, salve um modelo <code>.pbit</code>. Antes de compartilhar, revise: consultas e parâmetros podem revelar caminhos e nomes de servidores.</li>
+</ul>
+
+<h2 id="exercicio">Exercício</h2>
+<ol>
+<li>Escreva o briefing em meia página.</li>
+<li>Desenhe no papel a página Resumo.</li>
+<li>Aplique o tema e monte a página seguindo o esqueleto.</li>
+<li>Crie a página Sobre, com as definições de Atendimento, OTIF, Aderência, Cobertura e Valor em Estoque.</li>
+<li>Faça o teste dos 5 segundos com outra pessoa e registre dois ajustes.</li>
+</ol>
+<details><summary>Critério de correção</summary><p>A pessoa deve conseguir dizer: se o atendimento está abaixo da meta, quais itens exigem ação e até que data vão os dados. Cada definição na página Sobre deve permitir que outra pessoa reproduza o cálculo.</p></details>
+<p>Salve como <code>Modulo08_Design.pbix</code>.</p>
+
+<h2 id="checklist">Checklist de qualidade</h2>
+<ul class="check">
+<li>A página responde a uma pergunta do briefing.</li>
+<li>O mais importante está no topo à esquerda.</li>
+<li>Cada KPI tem uma referência.</li>
+<li>Há no máximo 7 a 9 visuais, sem contar título e filtros.</li>
+<li>A mesma métrica usa a mesma cor em todas as páginas.</li>
+<li>A data de referência dos dados está visível.</li>
+<li>Passou no teste dos 5 segundos.</li>
+<li>Funciona com diferentes combinações de filtros.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 2 · Obtenção de dados</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 2 · Fundamentos</div>
+  <h1>Obtenção de dados</h1>
+  <p>Conecte planilhas, exportações do ERP, pastas inteiras e bancos de dados de um jeito que continue funcionando no mês que vem.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Escolher entre Importar e DirectQuery.</li><li>Importar Excel e CSV no formato brasileiro.</li><li>Empilhar automaticamente todos os arquivos de uma pasta.</li><li>Evitar as causas mais comuns de falha na atualização.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Exportação mensal do ERP</span><p>O ERP gera um CSV de movimentações por mês. Hoje alguém abre os 12 arquivos e copia um embaixo do outro. Uma linha esquecida muda o saldo de estoque e ninguém percebe.</p></div>
+
+<h2 id="conectores">2.1 Fontes e conectores</h2>
+<p>O caminho é sempre <strong>Início &gt; Obter dados</strong>. Cada conexão vira uma <strong>consulta</strong>, e cada consulta pode virar uma tabela do modelo.</p>
+<div class="tabela"><table>
+<tr><th>Conector</th><th>Uso típico em PCP e Estoque</th></tr>
+<tr><td>Pasta de Trabalho do Excel</td><td>Plano de produção, parâmetros de estoque, cadastros paralelos</td></tr>
+<tr><td>Texto/CSV</td><td>Exportações do ERP ou do WMS</td></tr>
+<tr><td>Pasta</td><td>Um arquivo por mês, por planta ou por depósito</td></tr>
+<tr><td>SharePoint / OneDrive</td><td>Planilhas do time que precisam atualizar sozinhas</td></tr>
+<tr><td>SQL Server, Oracle, PostgreSQL</td><td>Banco do ERP, de preferência por meio de views</td></tr>
+<tr><td>Web / OData</td><td>APIs, cotações de insumos, sistemas em nuvem</td></tr>
+</table></div>
+
+<h2 id="modos">2.2 Importar ou DirectQuery</h2>
+<div class="tabela"><table>
+<tr><th>Modo</th><th>Como funciona</th><th>Quando usar</th></tr>
+<tr><td><strong>Importar</strong></td><td>Copia os dados para o modelo. Rápido e com todos os recursos</td><td>Ponto de partida na maioria dos casos</td></tr>
+<tr><td><strong>DirectQuery</strong></td><td>Consulta a fonte durante o uso. Tem limitações e depende do banco</td><td>Base grande demais ou exigência real de dado recente</td></tr>
+<tr><td><strong>Dual</strong></td><td>A tabela se comporta como um ou outro</td><td>Dimensões em modelos mistos (avançado)</td></tr>
+<tr><td><strong>Conexão ativa</strong></td><td>Usa um modelo já publicado</td><td>Vários relatórios com uma única definição dos números</td></tr>
+</table></div>
+<h3>Preveja antes de conferir</h3>
+<p>A reunião de PCP é semanal e o gerente diz que quer “dados em tempo real”. O que você faria?</p>
+<details><summary>Ver resposta</summary><p>Pergunte <strong>qual decisão</strong> muda com dado de minutos atrás. Para uma reunião semanal, Importar com atualização diária tende a bastar. DirectQuery se justifica quando o negócio realmente exige, como no acompanhamento da expedição durante o turno.</p></details>
+<p>Atenção ao ERP: consultas pesadas no banco de produção podem afetar o sistema. Combine com a TI o horário e a fonte, como views ou uma réplica.</p>
+
+<h2 id="excel">2.3 Importar o Excel</h2>
+<ol>
+<li><strong>Obter dados &gt; Pasta de Trabalho do Excel</strong> &gt; <code>Base_PCP_Estoque.xlsx</code>.</li>
+<li>No <strong>Navegador</strong>, há para cada nome uma tabela do Excel e uma planilha. Marque as <strong>Tabelas</strong> (ícone com faixa azul), uma para cada um dos 11 nomes.</li>
+<li>Clique em <strong>Transformar dados</strong>, confira os tipos e depois em <strong>Fechar e Aplicar</strong>.</li>
+</ol>
+<div class="quadro"><span class="rotulo">Por que preferir tabelas</span>Uma Tabela do Excel (Ctrl+T) cresce quando recebe linhas e tem um nome estável. Um intervalo solto é mais sujeito a levar cabeçalhos errados ou linhas em branco.</div>
+
+<h2 id="csv">2.4 CSV no formato brasileiro</h2>
+<p>Extraia <code>MovimentosMensais_2025.zip</code> e abra um dos arquivos com <strong>Obter dados &gt; Texto/CSV</strong>.</p>
+<div class="tabela"><table>
+<tr><th>Ajuste</th><th>Nesta base</th><th>Sinal de erro</th></tr>
+<tr><td>Origem do arquivo</td><td><strong>65001: UTF-8</strong></td><td>“ProduÃ§Ã£o” no lugar de “Produção”. Em arquivos antigos, teste 1252</td></tr>
+<tr><td>Delimitador</td><td><strong>Ponto e vírgula</strong></td><td>Tudo em uma única coluna</td></tr>
+<tr><td>Decimal</td><td><strong>Vírgula</strong></td><td>Quantidades cem vezes maiores</td></tr>
+<tr><td>Data</td><td>dd/mm/aaaa</td><td>Dia e mês trocados ou erros a partir do dia 13</td></tr>
+</table></div>
+<p>Para garantir, use no Power Query <strong>Alterar Tipo &gt; Usando Localidade &gt; Português (Brasil)</strong> nas colunas <code>Data</code> e <code>Quantidade</code>.</p>
+
+<h2 id="pasta">2.5 Combinar uma pasta inteira</h2>
+<ol>
+<li>Deixe na pasta <code>MovimentosMensais</code> apenas os 12 CSVs.</li>
+<li><strong>Obter dados &gt; Pasta</strong> e informe o caminho.</li>
+<li><strong>Combinar &gt; Combinar e transformar dados</strong>. Escolha o arquivo de exemplo e confira codificação e delimitador.</li>
+<li>Mantenha as consultas auxiliares criadas pelo Power BI: a consulta final depende delas.</li>
+<li>Preserve a coluna <code>Source.Name</code>, que mostra de qual arquivo veio cada linha.</li>
+</ol>
+<div class="quadro alerta"><span class="rotulo">Regra da pasta</span>Todos os arquivos precisam ter a mesma estrutura, principalmente os <strong>mesmos nomes de coluna</strong>. Uma coluna renomeada pode gerar erro ou valores vazios.</div>
+
+<h3>Parâmetro de caminho</h3>
+<p>No Power Query, em <strong>Gerenciar Parâmetros &gt; Novo</strong>, crie <code>CaminhoPasta</code> do tipo Texto. Na etapa <em>Fonte</em> da consulta, a fórmula passa a ser:</p>
+<pre><code>= Folder.Files(CaminhoPasta)</code></pre>
+<p>Ao mudar a pasta de lugar, você altera um único valor.</p>
+
+<h2 id="outras">2.6 Banco de dados, web e API</h2>
+<ul>
+<li><strong>Banco:</strong> informe servidor e banco, use as credenciais indicadas pela TI e prefira tabelas ou views. Uma instrução SQL manual pode impedir otimizações (veja <em>query folding</em> no Módulo 11).</li>
+<li><strong>Web:</strong> funciona bem com tabelas simples. Em JSON, converta em tabela e expanda as colunas.</li>
+<li>Páginas com login ou conteúdo montado por JavaScript costumam não funcionar. Procure uma API oficial.</li>
+</ul>
+
+<h2 id="atualizacao">2.7 Pense na atualização desde o início</h2>
+<div class="tabela"><table>
+<tr><th>Ponto</th><th>Boa prática</th></tr>
+<tr><td>Credenciais</td><td>Revise em <em>Configurações da fonte de dados</em>. Prefira uma conta cujo acesso não dependa de uma só pessoa, conforme a política da TI</td></tr>
+<tr><td>Privacidade</td><td>Classifique as fontes (Pública, Organizacional ou Privada) segundo a sensibilidade</td></tr>
+<tr><td>Local dos arquivos</td><td>SharePoint ou OneDrive corporativo evitam depender do seu computador</td></tr>
+<tr><td>Volume</td><td>Traga só as linhas e colunas necessárias</td></tr>
+<tr><td>Nomes</td><td>Padronize consultas com os prefixos d, f e b</td></tr>
+</table></div>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<ol>
+<li>Importe as 11 tabelas da base principal e salve.</li>
+<li>Em <strong>outro</strong> arquivo, combine a pasta de movimentos usando o parâmetro.</li>
+<li>Descubra o total de linhas, a soma de Quantidade e quantas linhas vieram do arquivo de janeiro.</li>
+</ol>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Conferência</th><th class="n">Esperado</th></tr>
+<tr><td>Linhas nos 12 arquivos</td><td class="n">5.986</td></tr>
+<tr><td>Soma de Quantidade</td><td class="n">25.426,98</td></tr>
+<tr><td>Linhas de janeiro</td><td class="n">288</td></tr>
+<tr><td>Linhas “Saída Venda”</td><td class="n">3.213</td></tr></table></div>
+<p>A soma de quantidades mistura unidades e <strong>não tem significado de negócio</strong>. Aqui ela serve só como número de controle da carga. Janeiro inclui os 18 lançamentos de saldo inicial.</p>
+<p>O perfil de coluna olha por padrão só as primeiras 1.000 linhas. Para contar, use <strong>Transformar &gt; Contar Linhas</strong> e depois apague essa etapa, ou conte no modelo.</p></details>
+<p>Salve como <code>Modulo02_Importacao.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa e correção</th></tr>
+<tr><td>Arquivo não encontrado</td><td>Foi movido ou renomeado. Ajuste o parâmetro ou a fonte</td></tr>
+<tr><td>Linhas em dobro</td><td>Há uma cópia de um mês na pasta. A pasta combina <strong>tudo</strong> o que estiver nela</td></tr>
+<tr><td>Erro com um arquivo <code>~$</code></td><td>Arquivo temporário de um Excel aberto. Filtre-o antes de combinar</td></tr>
+<tr><td>Total não bate com o ERP</td><td>Compare número de linhas, período e filtros usados na exportação</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Sei justificar a escolha entre Importar e DirectQuery.</li>
+<li>Importo CSV com codificação, delimitador e localidade corretos.</li>
+<li>Combino uma pasta e sei de qual arquivo veio cada linha.</li>
+<li>Uso um parâmetro para o caminho.</li>
+<li>Confiro a carga com números de controle.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

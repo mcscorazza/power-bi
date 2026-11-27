@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 6 · DAX intermediário</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 6 · Modelo e cálculo</div>
+  <h1>DAX intermediário: tempo, cobertura e ranking</h1>
+  <p>Compare períodos de forma justa, calcule OTIF e cobertura em dias e priorize itens.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Comparar períodos sem se enganar com anos incompletos.</li><li>Calcular OTIF, consumo médio e cobertura.</li><li>Usar relacionamento inativo, ranking e a família ALL.</li><li>Simular cenários de demanda.</li></ul></div>
+<p><strong>Ponto de partida:</strong> <code>Modulo05_DAX.pbix</code>.</p>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Alerta na reunião</span><p>Alguém projeta um cartão comparando os anos e diz: <em>“A demanda de 2026 caiu 6%. Vamos reduzir a produção.”</em> Você vai descobrir por que essa conclusão está errada.</p></div>
+
+<h2 id="variaveis">6.1 Variáveis</h2>
+<p><code>VAR</code> dá nome a resultados intermediários, evita repetir cálculos e facilita depurar. A variável é avaliada no contexto em que foi declarada e não muda depois.</p>
+<pre><code>Desvio do Plano % =
+VAR _Produzido = [Qtd Produzida]
+VAR _Plano = [Qtd Planejada]
+RETURN
+    DIVIDE(_Produzido - _Plano, _Plano)</code></pre>
+
+<h2 id="tempo">6.2 Inteligência de tempo</h2>
+<p>Pré-requisitos: calendário contínuo, <strong>marcado como tabela de datas</strong> e relacionado à fato. Use sempre <code>dCalendario[Data]</code>.</p>
+<pre><code>Qtd Pedida YTD = TOTALYTD([Qtd Pedida], dCalendario[Data])</code></pre>
+<pre><code>Qtd Pedida Ano Anterior =
+CALCULATE([Qtd Pedida], SAMEPERIODLASTYEAR(dCalendario[Data]))</code></pre>
+<pre><code>Qtd Pedida Mês Anterior =
+CALCULATE([Qtd Pedida], DATEADD(dCalendario[Data], -1, MONTH))</code></pre>
+<pre><code>Qtd Pedida 12M =
+CALCULATE(
+    [Qtd Pedida],
+    DATESINPERIOD(dCalendario[Data], MAX(dCalendario[Data]), -12, MONTH)
+)</code></pre>
+<pre><code>Demanda Média Móvel 3M =
+DIVIDE(
+    CALCULATE(
+        [Qtd Pedida],
+        DATESINPERIOD(dCalendario[Data], MAX(dCalendario[Data]), -3, MONTH)
+    ),
+    3
+)</code></pre>
+<p>Use essas medidas em visuais com <strong>mês</strong>. A média móvel fica subestimada nos dois primeiros meses da série. Nos meses posteriores ao corte, oculte-os com um filtro de período.</p>
+
+<h2 id="comparavel">6.3 A armadilha do período incompleto</h2>
+<p>Os dados vão até outubro de 2026. No contexto do ano de 2026, <code>SAMEPERIODLASTYEAR</code> traz <strong>2025 inteiro</strong>, inclusive novembro e dezembro. A solução é limitar as datas atuais ao último dia com pedidos <strong>antes</strong> de voltar um ano:</p>
+<pre><code>Qtd Pedida AA Comparável =
+VAR _Corte =
+    CALCULATE(MAX(fDemanda[DataPedido]), REMOVEFILTERS())
+RETURN
+    CALCULATE(
+        CALCULATE([Qtd Pedida], SAMEPERIODLASTYEAR(dCalendario[Data])),
+        KEEPFILTERS(dCalendario[Data] &lt;= _Corte)
+    )</code></pre>
+<pre><code>Variação da Demanda % =
+VAR _Atual = [Qtd Pedida]
+VAR _Anterior = [Qtd Pedida AA Comparável]
+RETURN
+    IF(NOT ISBLANK(_Atual), DIVIDE(_Atual - _Anterior, _Anterior))</code></pre>
+<p>O CALCULATE de fora primeiro restringe as datas até o corte; o de dentro desloca esse conjunto em um ano.</p>
+<h3>Preveja antes de conferir</h3>
+<p>Em uma tabela por Ano, compare <code>[Qtd Pedida Ano Anterior]</code> com a versão comparável. Qual a conclusão para 2026?</p>
+<details><summary>Ver resposta</summary>
+<div class="tabela"><table><tr><th>Comparação de 2026 (24.579)</th><th class="n">Base 2025</th><th class="n">Variação</th></tr>
+<tr><td>Contra o ano inteiro</td><td class="n">26.195</td><td class="n">−6,17%</td></tr>
+<tr><td><strong>Contra o mesmo período</strong> (até 30/10/2025)</td><td class="n">22.089</td><td class="n"><strong>+11,27%</strong></td></tr></table></div>
+<p>A demanda <strong>cresceu</strong>. Reduzir a produção teria sido uma decisão baseada em um erro de comparação.</p></details>
+<div class="quadro"><span class="rotulo">Refinamento</span>Comparar datas de calendário não iguala a quantidade de dias úteis. Quando isso pesar, compare também a média por dia útil.</div>
+
+<h2 id="otif">6.4 OTIF: completo e no prazo</h2>
+<p><em>On Time In Full</em>: a linha só conta se foi entregue por completo <strong>e</strong> até a data prometida.</p>
+<pre><code>Linhas Encerradas =
+CALCULATE([Linhas de Pedido], fDemanda[Status] &lt;&gt; "Em Aberto")</code></pre>
+<pre><code>Linhas OTIF =
+COUNTROWS(
+    FILTER(
+        fDemanda,
+        fDemanda[Status] = "Entregue"
+            &amp;&amp; fDemanda[DataEntrega] &lt;= fDemanda[DataPrometida]
+    )
+)</code></pre>
+<pre><code>OTIF % = DIVIDE([Linhas OTIF], [Linhas Encerradas])</code></pre>
+<p>Compare com o Nível de Atendimento (93,81%). O OTIF é menor porque é mais exigente e mede <strong>linhas</strong>, não quantidade. A definição varia entre empresas e clientes (por pedido, com tolerância, contra a data solicitada): documente a sua.</p>
+
+<h2 id="inativo">6.5 Relacionamento inativo</h2>
+<pre><code>Qtd Atendida por Entrega =
+CALCULATE(
+    [Qtd Atendida],
+    USERELATIONSHIP(fDemanda[DataEntrega], dCalendario[Data])
+)</code></pre>
+<p><code>[Qtd Atendida]</code> agrupa pela data do <strong>pedido</strong>. A nova medida agrupa pela data de <strong>entrega</strong>, que é a visão da expedição.</p>
+
+<h2 id="cobertura">6.6 Consumo médio e cobertura em dias</h2>
+<p>Cobertura responde: <em>no ritmo recente, por quantos dias o saldo dura?</em> Aqui, <strong>saídas</strong> são vendas (produtos acabados) e consumo na produção (matérias-primas).</p>
+<pre><code>Qtd Saídas =
+-CALCULATE(
+    SUM(fMovimentos[Quantidade]),
+    KEEPFILTERS(
+        fMovimentos[TipoMovimento] IN { "Saída Venda", "Consumo Produção" }
+    )
+)</code></pre>
+<pre><code>Consumo Médio Diário 90d =
+VAR _Ultima =
+    CALCULATE(MAX(fMovimentos[Data]), REMOVEFILTERS())
+VAR _Ref = MIN(MAX(dCalendario[Data]), _Ultima)
+RETURN
+    DIVIDE(
+        CALCULATE(
+            [Qtd Saídas],
+            DATESINPERIOD(dCalendario[Data], _Ref, -90, DAY)
+        ),
+        90
+    )</code></pre>
+<pre><code>Cobertura (dias) =
+IF(
+    HASONEVALUE(dItens[ItemID]) || HASONEVALUE(dItens[Item]),
+    DIVIDE([Saldo Estoque], [Consumo Médio Diário 90d])
+)</code></pre>
+<p>O <code>IF</code> exibe cobertura apenas quando há um item, evitando misturar unidades.</p>
+<div class="quadro alerta"><span class="rotulo">Limites da cobertura</span>
+<ul><li>Olha o passado: não considera previsão, sazonalidade ou carteira.</li>
+<li>Em produtos com ruptura, as saídas ficam <strong>menores que a demanda real</strong>, e a cobertura parece melhor do que é.</li>
+<li>São dias corridos. Compare com lead times na mesma base; defina se seu ERP usa dias úteis ou corridos. Nesta base, o lead time é contado em dias úteis na produção, então a comparação direta é uma simplificação.</li></ul></div>
+<p>O <strong>giro</strong> é a leitura complementar: custo das saídas em um período dividido pelo estoque médio, em valor, no mesmo período.</p>
+
+<h2 id="ranking">6.7 Ranking e participação</h2>
+<pre><code>Ranking Receita Item =
+IF(
+    HASONEVALUE(dItens[Item]) &amp;&amp; NOT ISBLANK([Receita Atendida]),
+    RANKX(ALL(dItens[Item]), [Receita Atendida], , DESC, DENSE)
+)</code></pre>
+<p>Use em um visual cuja única coluna de <code>dItens</code> nas linhas seja <code>Item</code>. Outras colunas da dimensão nas linhas continuariam filtrando e todos apareceriam em 1º.</p>
+<div class="tabela"><table>
+<tr><th>Função</th><th>Efeito</th><th>Uso</th></tr>
+<tr><td><code>ALL</code> / <code>REMOVEFILTERS</code></td><td>Ignora os filtros da tabela ou coluna</td><td>Total geral</td></tr>
+<tr><td><code>ALLSELECTED</code></td><td>Remove os filtros das linhas do visual e respeita seleções externas</td><td>Percentual do que está selecionado</td></tr>
+<tr><td><code>ALLEXCEPT</code></td><td>Remove filtros da tabela, exceto nas colunas indicadas</td><td>Participação dentro do grupo</td></tr>
+</table></div>
+<pre><code>% no Grupo =
+DIVIDE(
+    [Receita Atendida],
+    CALCULATE([Receita Atendida], ALLEXCEPT(dItens, dItens[Grupo]))
+)</code></pre>
+<pre><code>% do Selecionado =
+DIVIDE(
+    [Receita Atendida],
+    CALCULATE([Receita Atendida], ALLSELECTED(dItens))
+)</code></pre>
+
+<h2 id="filter">6.8 Transição de contexto e FILTER</h2>
+<p>Quando uma medida é chamada dentro de um iterador, a linha atual vira filtro. Assim, é possível filtrar por um resultado:</p>
+<pre><code>Receita de Clientes Grandes =
+CALCULATE(
+    [Receita Atendida],
+    FILTER(VALUES(dClientes[ClienteID]), [Receita Atendida] &gt; 800000)
+)</code></pre>
+<p>O limite de R$ 800 mil se aplica à receita de cada cliente <strong>no contexto atual</strong>: ao filtrar um ano, menos clientes o atingem.</p>
+
+<h2 id="simulacao">6.9 Simulação: e se a demanda subir?</h2>
+<p>Crie em <strong>Modelagem &gt; Novo parâmetro &gt; Intervalo numérico</strong>: nome <code>Aumento Demanda</code>, tipo decimal, de 0 a 0.5, passo 0.05. O Power BI cria a tabela, a segmentação e a medida <code>[Valor Aumento Demanda]</code>.</p>
+<pre><code>Cobertura Simulada =
+DIVIDE([Cobertura (dias)], 1 + [Valor Aumento Demanda])</code></pre>
+<p>Com 20% de aumento, a cobertura da Cadeira Fixa passa de 3,6 para cerca de 3,0 dias.</p>
+
+<h2 id="depurar">6.10 Depurar com Consulta DAX</h2>
+<pre><code>EVALUATE
+SUMMARIZECOLUMNS(
+    dItens[Grupo],
+    "Pedida", [Qtd Pedida],
+    "Atendimento", [Nível de Atendimento %],
+    "OTIF", [OTIF %]
+)
+ORDER BY dItens[Grupo]</code></pre>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<h3>A) Tempo</h3>
+<p>Matriz com Ano e Mês. Confira março e outubro de 2026.</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Medida</th><th class="n">Valor</th></tr>
+<tr><td>Qtd Pedida, mar./2026</td><td class="n">3.251</td></tr>
+<tr><td>Ano Anterior, mar./2026</td><td class="n">2.280</td></tr>
+<tr><td>YTD, mar./2026</td><td class="n">7.597</td></tr>
+<tr><td>Qtd Pedida, out./2026</td><td class="n">2.994</td></tr>
+<tr><td>Mês Anterior, out./2026</td><td class="n">2.467</td></tr>
+<tr><td>12M, out./2026</td><td class="n">28.553</td></tr>
+<tr><td>Média Móvel 3M, out./2026</td><td class="n">2.649</td></tr></table></div></details>
+<h3>B) OTIF e expedição</h3>
+<details><summary>Ver gabarito</summary>
+<p>Linhas Encerradas: <strong>6.551</strong>. Linhas OTIF: <strong>5.346</strong>. OTIF: <strong>81,61%</strong>. Por grupo: Cadeiras 81,03%, Estantes 81,18% e Mesas 82,84%.</p>
+<div class="tabela"><table><tr><th>Ano</th><th class="n">Atendida (data do pedido)</th><th class="n">Atendida (data da entrega)</th></tr><tr><td>2025</td><td class="n">24.317</td><td class="n">23.895</td></tr><tr><td>2026</td><td class="n">22.639</td><td class="n">23.061</td></tr></table></div></details>
+<h3>C) Cobertura em 31/10/2026</h3>
+<p>Para os produtos acabados, mostre Item, Saldo, Consumo Médio Diário, Cobertura e LeadTimeDias. Filtre Ano = 2026 e Mês = out. Quais têm cobertura menor que o lead time?</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Item</th><th class="n">Saldo</th><th class="n">Consumo/dia</th><th class="n">Cobertura</th><th class="n">Lead time</th></tr>
+<tr><td>Armário 2 Portas</td><td class="n">0</td><td class="n">4,97</td><td class="n">0,0</td><td class="n">10</td></tr>
+<tr><td>Mesa Escritório 120</td><td class="n">17</td><td class="n">10,91</td><td class="n">1,6</td><td class="n">7</td></tr>
+<tr><td>Estante Aço 5P</td><td class="n">31</td><td class="n">12,57</td><td class="n">2,5</td><td class="n">5</td></tr>
+<tr><td>Cadeira Fixa</td><td class="n">122</td><td class="n">34,12</td><td class="n">3,6</td><td class="n">5</td></tr>
+<tr><td>Mesa Reunião 200</td><td class="n">10</td><td class="n">2,16</td><td class="n">4,6</td><td class="n">10</td></tr>
+<tr><td>Cadeira Giratória</td><td class="n">115</td><td class="n">16,39</td><td class="n">7,0</td><td class="n">7</td></tr></table></div>
+<p>Os cinco primeiros. São os mesmos que estavam abaixo da segurança no Módulo 5; só a Cadeira Giratória fica no limite.</p></details>
+<h3>D) Ranking e clientes</h3>
+<details><summary>Ver gabarito</summary>
+<p>Ranking por receita: 1º Cadeira Fixa (24,01%), 2º Cadeira Giratória (23,49%), 3º Mesa Escritório 120 (17,12%), 4º Estante Aço 5P (16,58%), 5º Armário 2 Portas (11,17%), 6º Mesa Reunião 200 (7,62%).</p>
+<p>Sem filtro de período, <strong>8 clientes</strong> passam de R$ 800 mil, somando <strong>R$ 7.810.819,37</strong>.</p></details>
+<p>Salve como <code>Modulo06_DAX_Intermediario.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa e correção</th></tr>
+<tr><td>Queda falsa contra o ano anterior</td><td>Períodos de tamanhos diferentes. Use a versão comparável</td></tr>
+<tr><td>Tempo devolve vazio ou repete valores</td><td>Calendário não marcado, com buracos, ou coluna de data da fato no visual</td></tr>
+<tr><td>Cobertura diferente do gabarito</td><td>Período selecionado ou tipos de saída diferentes</td></tr>
+<tr><td>Todos em 1º no ranking</td><td>Há outra coluna de dItens filtrando as linhas</td></tr>
+<tr><td>Condição com medida recusada no CALCULATE</td><td>Use FILTER</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Verifico se os períodos comparados são equivalentes.</li>
+<li>Explico a diferença entre nível de atendimento e OTIF.</li>
+<li>Uso USERELATIONSHIP.</li>
+<li>Explico a cobertura e seus limites.</li>
+<li>Diferencio ALL, ALLSELECTED e ALLEXCEPT.</li>
+<li>Conferi os gabaritos.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

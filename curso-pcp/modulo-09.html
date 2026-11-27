@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 9 · Interatividade</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 9 · Relatórios</div>
+  <h1>Interatividade avançada</h1>
+  <p>Do indicador ao item em poucos cliques: drill, ficha do item, marcadores e parâmetros.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Guiar a investigação com drill, dicas e drillthrough.</li><li>Usar marcadores, botões e parâmetros de campo.</li><li>Criar títulos que acompanham os filtros.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">“Me mostra esse item”</span><p>O gerente vê um item crítico e pergunta pelo histórico, pelas OPs abertas e pelas compras. Você não deveria precisar abrir três planilhas.</p></div>
+<p>Regra: <strong>interatividade serve à pergunta, não enfeita.</strong></p>
+
+<h2 id="drill">9.1 Hierarquias e drill</h2>
+<p>Coloque a hierarquia <strong>Tipo &gt; Grupo &gt; Item</strong> no eixo. Os ícones no topo do visual permitem subir, ativar o modo de descer ao clicar, ir ao próximo nível e expandir mantendo o nível anterior. Use com <code>Valor em Estoque</code>.</p>
+
+<h2 id="dica">9.2 Dica de ferramenta em página</h2>
+<ol>
+<li>Crie a página <code>Dica Item</code> e permita seu uso como dica de ferramenta. Defina o tamanho de dica.</li>
+<li>Adicione a linha de Saldo Estoque por mês e um cartão de Cobertura.</li>
+<li>No campo de dica de ferramenta da página, adicione <code>dItens[Item]</code>.</li>
+<li>No visual de origem, escolha a dica do tipo <strong>página de relatório</strong>.</li>
+</ol>
+
+<h2 id="drillthrough">9.3 Drillthrough: a ficha do item</h2>
+<ol>
+<li>Crie a página <code>Ficha do Item</code> e arraste <code>dItens[Item]</code> para a área de <strong>Drill-through</strong>.</li>
+<li>Monte: saldo, segurança, cobertura, histórico de saldo, tabela de OPs abertas e de compras em aberto.</li>
+<li>No visual de OPs, filtre <code>fProducao[Status] = "Aberta"</code>. No de compras, filtre <code>fCompras[DataRecebimento]</code> <strong>em branco</strong>.</li>
+<li>Na origem, clique com o direito no item &gt; <strong>Drill-through</strong>.</li>
+</ol>
+<div class="quadro alerta"><span class="rotulo">Cuidado com o filtro de data herdado</span>OPs abertas não têm data de conclusão e compras abertas se agrupam pela data do pedido. Se a ficha herdar “out./2026”, as OPs abertas <strong>somem</strong> e as compras de meses anteriores também. Revise <em>Manter todos os filtros</em> e teste. As colunas de data das fatos podem ser colocadas nessas tabelas de detalhe, mesmo ocultas no modelo.</div>
+<p>Uma OP de produto acabado não tem compras diretas. Para os materiais, será preciso a estrutura de produto (Módulo 11).</p>
+
+<h2 id="marcadores">9.4 Marcadores e Painel de Seleção</h2>
+<p>Um marcador salva o estado da página. Para alternar entre <strong>gráfico e tabela</strong>:</p>
+<ol>
+<li>Sobreponha os dois visuais.</li>
+<li>No Painel de Seleção, oculte a tabela e crie o marcador <code>Ver Gráfico</code>.</li>
+<li>Inverta e crie <code>Ver Tabela</code>.</li>
+<li>Nos dois, desmarque <strong>Dados</strong>, para preservar os filtros do leitor.</li>
+<li>Ligue cada marcador a um botão.</li>
+</ol>
+<p>Outros usos: painel lateral de filtros, ajuda com definições e botão de limpar filtros. Nesse último, a opção <em>Dados</em> deve ficar <strong>marcada</strong>.</p>
+
+<h2 id="navegacao">9.5 Botões e navegação</h2>
+<p>Botões podem voltar, aplicar um marcador, navegar até uma página, fazer drillthrough ou abrir um endereço. O <strong>Navegador de páginas</strong> cria o menu automaticamente. Oculte as páginas de dica e de ficha. Ocultar uma página <strong>não é segurança</strong>.</p>
+
+<h2 id="parametros">9.6 Parâmetros de campo</h2>
+<p>Em <strong>Modelagem &gt; Novo parâmetro &gt; Campos</strong>, crie:</p>
+<ul>
+<li><code>Indicador</code>: Qtd Pedida, Qtd Atendida, Qtd Produzida e Receita Atendida.</li>
+<li><code>Visão</code>: dItens[Grupo], dItens[Item] e dCalendario[AnoMes].</li>
+</ul>
+<p>Com um único gráfico, o leitor escolhe o que medir e como separar. Se um parâmetro não aparecer, ative-o conforme a documentação da versão instalada.</p>
+<div class="quadro"><span class="rotulo">Eixo coerente</span>Não ofereça combinações sem sentido, como o plano por cliente (veja o Módulo 4).</div>
+
+<h2 id="titulos">9.7 Títulos dinâmicos</h2>
+<p>Use o botão <strong>fx</strong> do título e escolha uma medida como valor do campo.</p>
+<pre><code>Título Cobertura =
+VAR _Qtd =
+    COUNTROWS(
+        FILTER(
+            VALUES(dItens[Item]),
+            VAR _Cob = [Cobertura (dias)]
+            VAR _LT = CALCULATE(MAX(dItens[LeadTimeDias]))
+            RETURN NOT ISBLANK(_Cob) &amp;&amp; _Cob &lt; _LT
+        )
+    )
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(_Qtd), "Todos os itens cobrem o lead time",
+        _Qtd = 1, "1 item não cobre o lead time",
+        _Qtd &amp; " itens não cobrem o lead time"
+    )</code></pre>
+<p>Com o filtro de Produto Acabado em out./2026, o título mostra <strong>5 itens</strong>. Se a seleção não tiver dados, o texto também cairá no primeiro caso: acrescente um teste se isso puder acontecer.</p>
+
+<h2 id="analise">9.8 Ferramentas de análise</h2>
+<ul>
+<li><strong>Painel Analítico:</strong> linhas de média, constante (meta), tendência e, em alguns visuais, previsão e anomalias. Uma previsão automática não substitui o planejamento de demanda.</li>
+<li><strong>Árvore de decomposição:</strong> abra o valor em estoque por tipo, grupo e item.</li>
+<li><strong>Explicar o aumento ou a queda</strong> e <strong>Influenciadores principais:</strong> geram pistas, não provam causa.</li>
+<li><strong>Narrativa inteligente:</strong> revise o texto antes de publicar.</li>
+</ul>
+<div class="quadro alerta"><span class="rotulo">Q&amp;A</span>Segundo o <a href="https://powerbi.microsoft.com/blog/deprecating-power-bi-qa">anúncio da Microsoft</a>, o recurso Perguntas e Respostas (Q&amp;A) será desativado em dezembro de 2026, com o Copilot como alternativa. Não crie relatórios que dependam dele.</div>
+
+<h2 id="visuais">9.9 Cálculos visuais e visuais externos</h2>
+<p><strong>Cálculos visuais</strong> são fórmulas que usam os dados do próprio visual:</p>
+<pre><code>Acumulado = RUNNINGSUM([Qtd Pedida])</code></pre>
+<pre><code>Média 3 = MOVINGAVERAGE([Qtd Pedida], 3)</code></pre>
+<p>Ao usar visuais do AppSource, prefira os certificados, siga a política da TI e evite depender de um componente sem manutenção.</p>
+
+<h2 id="exercicio">Exercício</h2>
+<ol>
+<li>Drill no valor em estoque.</li><li>Dica <code>Dica Item</code>.</li><li>Drillthrough <code>Ficha do Item</code> com OPs e compras abertas.</li><li>Alternador gráfico/tabela e botão Limpar filtros.</li><li>Parâmetros Indicador e Visão.</li><li>Título Cobertura e navegador de páginas.</li>
+</ol>
+<details><summary>Como validar</summary><p>Sem filtro de data, há <strong>14 OPs abertas</strong> (840 unidades planejadas) e <strong>14 compras em aberto</strong> (R$ 208.620,00) somando todos os itens. Na ficha de um item, os números devem corresponder só a ele. Teste a ficha vindo de uma página filtrada por mês.</p></details>
+<p>Salve como <code>Modulo09_Interatividade.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa e correção</th></tr>
+<tr><td>Marcador desfaz a escolha do leitor</td><td>Opção Dados marcada</td></tr>
+<tr><td>Drillthrough não aparece</td><td>O visual de origem não usa o mesmo campo da área de drill-through</td></tr>
+<tr><td>Ficha vazia</td><td>Filtros herdados incompatíveis</td></tr>
+<tr><td>Ninguém usa os recursos</td><td>Excesso de botões. Simplifique e identifique cada ação</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Faço drill sem perder o contexto.</li>
+<li>Criei uma dica em página e um drillthrough.</li>
+<li>Sei quando marcar ou desmarcar Dados em um marcador.</li>
+<li>Uso parâmetros de campo.</li>
+<li>Testei a navegação como se fosse outra pessoa.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

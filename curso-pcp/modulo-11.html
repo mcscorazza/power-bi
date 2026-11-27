@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 11 · Nível avançado</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 11 · Produção</div>
+  <h1>Avançado: ABC, necessidade de materiais, OEE e desempenho</h1>
+  <p>Análises clássicas de PCP, linguagem M, otimização e práticas profissionais.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Criar funções em M.</li><li>Construir curva ABC, explosão de necessidade e OEE.</li><li>Usar grupos de cálculo.</li><li>Medir o desempenho antes de otimizar.</li></ul></div>
+<p>Comece somente com os Módulos 1 a 10 consolidados. Os tópicos podem ser estudados em qualquer ordem.</p>
+
+<h2 id="m">11.1 Linguagem M</h2>
+<p>Uma consulta segue a forma <code>let … in</code>. Cada etapa recebe o resultado de outra. Abra o <strong>Editor Avançado</strong> para ver o código.</p>
+<div class="tabela"><table><tr><th>Conceito</th><th>Exemplo</th></tr>
+<tr><td>Lista</td><td><code>{1, 2, 3}</code></td></tr><tr><td>Registro</td><td><code>[Codigo = "PA-001", Saldo = 10]</code></td></tr><tr><td><code>each</code></td><td><code>each [Saldo] &gt; 0</code></td></tr><tr><td>Tratar erro</td><td><code>try Number.From(x) otherwise null</code></td></tr></table></div>
+<p>Função para os números do relatório do Módulo 3. Crie uma consulta em branco chamada <code>fnNumeroBR</code>:</p>
+<pre><code>(texto as nullable text) as nullable number =>
+let
+    Limpo = if texto = null then null
+            else Text.Trim(Text.Replace(texto, "R$", "")),
+    Numero =
+        if Limpo = null or Limpo = "" or Limpo = "-" then null
+        else Number.FromText(Limpo, "pt-BR")
+in
+    Numero</code></pre>
+<p>Ela transforma apenas os casos conhecidos de vazio em <code>null</code>. Um texto inesperado continua gerando <strong>erro</strong>, o que é desejável: engolir todo erro com <code>try … otherwise null</code> esconderia problemas na origem.</p>
+
+<h2 id="folding">11.2 Query folding</h2>
+<p>Em bancos de dados, o Power Query pode traduzir etapas para a linguagem da fonte, como SQL. Assim o servidor filtra antes de enviar.</p>
+<ul>
+<li><strong>Verificar:</strong> use <em>Exibir Consulta Nativa</em> e os indicadores disponíveis. A opção desabilitada nem sempre prova que não há folding: confirme no diagnóstico ou no banco.</li>
+<li>Filtre e escolha colunas cedo. Teste cada etapa.</li>
+<li>Arquivos Excel e CSV não oferecem folding.</li>
+</ul>
+
+<h2 id="abc">11.3 Curva ABC de matérias-primas</h2>
+<p>Critério: <strong>valor consumido nos últimos 12 meses</strong>, a custo padrão. Classe A até 80% acumulado, B até 95% e C o restante.</p>
+<pre><code>Valor Consumido 12M =
+VAR _Ultima =
+    CALCULATE(MAX(fMovimentos[Data]), REMOVEFILTERS())
+RETURN
+    CALCULATE(
+        SUMX(
+            fMovimentos,
+            -fMovimentos[Quantidade] * RELATED(dItens[CustoPadrao])
+        ),
+        KEEPFILTERS(fMovimentos[TipoMovimento] = "Consumo Produção"),
+        DATESINPERIOD(dCalendario[Data], _Ultima, -12, MONTH)
+    )</code></pre>
+<pre><code>% Acumulado ABC =
+VAR _Atual = [Valor Consumido 12M]
+VAR _Itens = ALLSELECTED(dItens)
+VAR _Acumulado =
+    SUMX(
+        FILTER(_Itens, [Valor Consumido 12M] >= _Atual),
+        [Valor Consumido 12M]
+    )
+RETURN
+    IF(
+        NOT ISBLANK(_Atual),
+        DIVIDE(_Acumulado, CALCULATE([Valor Consumido 12M], _Itens))
+    )</code></pre>
+<pre><code>Classe ABC =
+VAR _P = [% Acumulado ABC]
+RETURN
+    IF(
+        NOT ISBLANK(_P),
+        SWITCH(TRUE(), _P &lt;= 0.8, "A", _P &lt;= 0.95, "B", "C")
+    )</code></pre>
+<p>Use uma tabela por item, com filtro <code>Tipo = Matéria-Prima</code>, ordenada pelo valor. O resultado <strong>muda com as seleções</strong>. Empates entram juntos no acumulado.</p>
+<div class="quadro chao"><span class="rotulo">ABC não é só valor</span>Um item C barato pode parar a linha. Combine com criticidade, lead time e variabilidade (análise XYZ).</div>
+
+<h2 id="necessidade">11.4 Necessidade de materiais com a BOM</h2>
+<p>“Explodir” a estrutura é multiplicar o plano de cada produto pela quantidade de cada componente. <code>bEstrutura</code> continua sem relacionamento: o DAX faz a ligação.</p>
+<pre><code>Necessidade Bruta MP =
+SUMX(
+    FILTER(
+        bEstrutura,
+        bEstrutura[ComponenteID] IN VALUES(dItens[ItemID])
+    ),
+    VAR _Pai = bEstrutura[ItemPaiID]
+    VAR _PlanoPai =
+        CALCULATE(
+            [Qtd Planejada],
+            REMOVEFILTERS(dItens),
+            dItens[ItemID] = _Pai
+        )
+    RETURN
+        bEstrutura[QtdPorUnidade] * _PlanoPai
+)</code></pre>
+<p>Ela lê o componente filtrado na tela e busca o plano de cada produto pai. Mostre por item, nunca em um total que mistura unidades. Use um visual de matérias-primas com o mês selecionado.</p>
+<div class="quadro alerta"><span class="rotulo">Não é um MRP completo</span>É a necessidade <strong>bruta</strong> de um único nível. Um MRP também desconta estoque e recebimentos programados, considera perdas, lotes e lead time, e percorre vários níveis de estrutura.</div>
+
+<h2 id="oee">11.5 OEE por linha</h2>
+<p>OEE = Disponibilidade × Desempenho × Qualidade.</p>
+<pre><code>Horas Programadas = SUM(fProducao[HorasProgramadas])</code></pre>
+<pre><code>Horas Operando =
+[Horas Programadas] - SUM(fProducao[HorasParadas])</code></pre>
+<pre><code>Horas Padrão =
+SUMX(
+    fProducao,
+    (fProducao[QtdBoa] + fProducao[QtdRefugo])
+        * RELATED(dItens[TempoPadraoMin])
+) / 60</code></pre>
+<pre><code>Disponibilidade % = DIVIDE([Horas Operando], [Horas Programadas])</code></pre>
+<pre><code>Desempenho % = DIVIDE([Horas Padrão], [Horas Operando])</code></pre>
+<pre><code>Qualidade % =
+DIVIDE([Qtd Produzida], [Qtd Produzida] + [Qtd Refugo])</code></pre>
+<pre><code>OEE % = [Disponibilidade %] * [Desempenho %] * [Qualidade %]</code></pre>
+<pre><code>OPs no Prazo % =
+DIVIDE(
+    COUNTROWS(
+        FILTER(
+            fProducao,
+            fProducao[Status] = "Encerrada"
+                &amp;&amp; fProducao[DataConclusao] &lt;= fProducao[DataPrevista]
+        )
+    ),
+    CALCULATE(COUNTROWS(fProducao), KEEPFILTERS(fProducao[Status] = "Encerrada"))
+)</code></pre>
+<p>Calcule cada fator com os <strong>totais</strong> do contexto. Nunca faça média simples do OEE das OPs. Nesta base, as horas são apontadas por ordem, de forma simplificada; um OEE real depende de regras claras para paradas planejadas, setup e tempo padrão.</p>
+
+<h2 id="periodo">11.6 Seletor de período e TREATAS</h2>
+<pre><code>dPeriodo =
+DATATABLE("Periodo", STRING, {{"Mês"}, {"Acumulado no Ano"}, {"Últimos 12 Meses"}})</code></pre>
+<pre><code>Demanda no Período =
+SWITCH(
+    SELECTEDVALUE(dPeriodo[Periodo], "Mês"),
+    "Mês", [Qtd Pedida],
+    "Acumulado no Ano", [Qtd Pedida YTD],
+    "Últimos 12 Meses", [Qtd Pedida 12M]
+)</code></pre>
+<p>A tabela fica <strong>desconectada</strong>. A opção “Mês” pressupõe um mês no contexto.</p>
+<p><code>TREATAS</code> aplica valores de uma tabela solta como filtro. Exemplo, supondo uma tabela <code>dListaItens</code> com uma coluna <code>Item</code>:</p>
+<pre><code>Demanda da Lista =
+CALCULATE([Qtd Pedida], TREATAS(VALUES(dListaItens[Item]), dItens[Item]))</code></pre>
+
+<h2 id="grupos">11.7 Grupos de cálculo</h2>
+<p>Escreva a lógica de tempo uma vez para várias medidas. Na exibição Modelo, crie o grupo <code>Inteligência de Tempo</code>, com a coluna <code>Visão</code>. O Power BI desativará medidas implícitas: leia o aviso antes de confirmar.</p>
+<div class="tabela"><table><tr><th>Item</th><th>Expressão</th></tr>
+<tr><td>Atual</td><td><code>SELECTEDMEASURE()</code></td></tr>
+<tr><td>Acumulado no Ano</td><td><code>CALCULATE(SELECTEDMEASURE(), DATESYTD(dCalendario[Data]))</code></td></tr>
+<tr><td>Ano Anterior</td><td><code>CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR(dCalendario[Data]))</code></td></tr></table></div>
+<p>Teste com medidas de fluxo, como Qtd Pedida e Qtd Produzida. <strong>Não aplique “Acumulado no Ano” sem análise</strong> a Saldo, Cobertura ou outras posições. Lembre do período incompleto do Módulo 6. Itens de variação percentual precisam de formato próprio.</p>
+
+<h2 id="modelagem">11.8 Outros padrões de modelagem</h2>
+<ul>
+<li><strong>Tabela ponte</strong> para muitos para muitos, como itens com vários fornecedores homologados.</li>
+<li><strong>BOM multinível:</strong> estruturas com semiacabados exigem achatar os níveis, de preferência na origem ou no Power Query.</li>
+<li><strong>Saldos fotografados:</strong> se a fonte entrega posições diárias, use o último valor do período, e não a soma. Veja <code>LASTNONBLANKVALUE</code> e <code>CLOSINGBALANCEMONTH</code>, definindo a regra para itens com datas diferentes.</li>
+<li><strong>Tabela de saldo periódico:</strong> em históricos muito grandes, acumular tudo desde o início pode ficar lento. Fechamentos mensais ajudam.</li>
+<li><strong>Modelos compostos e agregações</strong> para volumes grandes.</li>
+</ul>
+
+<h2 id="desempenho">11.9 Desempenho: meça primeiro</h2>
+<ol><li>Em <strong>Analisador de Desempenho</strong>, grave e atualize os visuais.</li><li>Veja o tempo de <strong>Consulta DAX</strong>, <strong>exibição</strong> e <strong>outros</strong>.</li><li>Corrija o maior gargalo e meça de novo.</li></ol>
+<ul>
+<li>Remova colunas sem uso, sobretudo as de muitos valores distintos.</li>
+<li>Desligue a data/hora automática.</li>
+<li>Prefira preparar colunas na fonte ou no Power Query.</li>
+<li>Use variáveis e evite filtrar fatos inteiras sem necessidade.</li>
+<li>Reduza o número de visuais por página.</li>
+</ul>
+<h3>Atualização incremental</h3>
+<p>Crie os parâmetros <code>RangeStart</code> e <code>RangeEnd</code> do tipo data/hora, filtre a fato com <strong>maior ou igual</strong> ao início e <strong>menor</strong> que o fim, configure a política e publique. Funciona melhor com query folding.</p>
+<div class="quadro alerta"><span class="rotulo">Saldo acumulado + histórico podado</span>Se a política guardar só os últimos anos do <strong>livro de movimentos</strong>, o saldo calculado desde o início <strong>ficará errado</strong>. Seria necessário um saldo de abertura ou fotografias periódicas. Também verifique se lançamentos retroativos caem fora da janela de atualização.</div>
+
+<h2 id="ferramentas">11.10 Ferramentas e versionamento</h2>
+<div class="tabela"><table><tr><th>Ferramenta</th><th>Uso</th></tr>
+<tr><td>DAX Studio</td><td>Consultas, tempos e tamanho do modelo</td></tr>
+<tr><td>Tabular Editor</td><td>Edição em massa e regras de boas práticas</td></tr>
+<tr><td>Bravo</td><td>Análise do modelo e formatação</td></tr>
+<tr><td>ALM Toolkit</td><td>Comparar modelos</td></tr>
+<tr><td>DAX Formatter</td><td>Organizar fórmulas</td></tr></table></div>
+<p>Baixe dos sites oficiais e siga a política da TI. Antes de enviar código a um serviço online, verifique se ele não expõe informação interna.</p>
+<ul>
+<li><strong>PBIP</strong> salva o projeto como pastas de texto, o que facilita o Git. Não versione caches de dados nem credenciais.</li>
+<li><strong>TMDL</strong> mostra e edita o modelo como código.</li>
+<li><strong>Pipelines de implantação</strong> separam desenvolvimento, teste e produção, conforme o licenciamento.</li>
+<li><strong>Copilot e agentes:</strong> confira todo número e toda fórmula gerada contra uma referência conhecida.</li>
+</ul>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<h3>A) Função M</h3>
+<p>Aplique <code>fnNumeroBR</code> a Saldo e Custo no exercício do Módulo 3, antes de converter os tipos. A soma de Saldo deve continuar em <strong>60.544,98</strong>.</p>
+<h3>B) Curva ABC</h3>
+<details><summary>Ver gabarito</summary><p>Total consumido em 12 meses: <strong>R$ 2.886.008,44</strong>.</p>
+<div class="tabela"><table><tr><th>Classe</th><th>Itens, em ordem de valor</th></tr>
+<tr><td>A</td><td>MP-101, MP-102, MP-103, MP-106, MP-104, MP-105 (acumulado 79,95%)</td></tr>
+<tr><td>B</td><td>MP-112, MP-107, MP-108 (acumulado 94,46%)</td></tr>
+<tr><td>C</td><td>MP-110, MP-111, MP-109</td></tr></table></div>
+<p>MP-105 está a 0,05 ponto do limite: classes na fronteira merecem julgamento, não só fórmula. MP-107, o Pistão a Gás, é B em valor, mas tem 35 dias de lead time.</p></details>
+<h3>C) Necessidade bruta de outubro de 2026</h3>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Item</th><th class="n">Necessidade do plano</th><th class="n">Consumo real no mês</th></tr>
+<tr><td>MP-101 (M)</td><td class="n">6.744</td><td class="n">6.525,10</td></tr>
+<tr><td>MP-102 (KG)</td><td class="n">5.860</td><td class="n">5.975</td></tr>
+<tr><td>MP-103 (M2)</td><td class="n">888</td><td class="n">829,70</td></tr>
+<tr><td>MP-106 (UN)</td><td class="n">550</td><td class="n">671</td></tr>
+<tr><td>MP-112 (UN)</td><td class="n">3.360</td><td class="n">3.367</td></tr></table></div>
+<p>Diferenças vêm de produzir mais ou menos que o plano em cada produto, do refugo e do momento da baixa. Elas, sozinhas, não indicam desperdício.</p></details>
+<h3>D) OEE sem filtros</h3>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table><tr><th>Linha</th><th class="n">Disp.</th><th class="n">Desemp.</th><th class="n">Qualid.</th><th class="n">OEE</th><th class="n">OPs no prazo</th></tr>
+<tr><td>Linha 1 - Cadeiras</td><td class="n">87,46%</td><td class="n">88,82%</td><td class="n">97,36%</td><td class="n">75,63%</td><td class="n">84,01%</td></tr>
+<tr><td>Linha 2 - Mesas</td><td class="n">86,95%</td><td class="n">89,10%</td><td class="n">97,41%</td><td class="n">75,47%</td><td class="n">86,29%</td></tr>
+<tr><td>Linha 3 - Aço</td><td class="n">86,94%</td><td class="n">89,03%</td><td class="n">97,11%</td><td class="n">75,16%</td><td class="n">83,26%</td></tr>
+<tr><th>Total</th><th class="n">87,18%</th><th class="n">88,95%</th><th class="n">97,31%</th><th class="n">75,47%</th><th class="n">84,40%</th></tr></table></div>
+<p>As linhas são muito parecidas. Concluir que a Linha 3 é “a pior” e agir só nela seria exagerar uma diferença de menos de 0,5 ponto.</p></details>
+<h3>E) Complementos</h3>
+<ol><li>Crie o seletor de período e o grupo de cálculo.</li><li>Rode o Analisador de Desempenho e proponha melhorias para os três visuais mais lentos.</li></ol>
+<p>Salve como <code>Modulo11_Avancado.pbix</code>.</p>
+
+<h2 id="boaspraticas">Checklist de modelo profissional</h2>
+<ul class="check">
+<li>Estrela com nomes padronizados e calendário marcado.</li>
+<li>Chaves ocultas e relacionamentos de direção única.</li>
+<li>Medidas organizadas, formatadas e descritas.</li>
+<li>Caminhos e servidores em parâmetros.</li>
+<li>Números conferidos com a fonte em pelo menos três recortes.</li>
+<li>Desempenho medido antes e depois das mudanças.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

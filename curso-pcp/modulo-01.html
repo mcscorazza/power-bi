@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 1 · Introdução e ambiente</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 1 · Fundamentos</div>
+  <h1>Introdução ao Power BI e ao ambiente</h1>
+  <p>Instale o programa, conheça a tela e monte seu primeiro gráfico de demanda. A meta aqui é perder o medo e ter um resultado rápido.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul><li>Explicar para que servem o Desktop, o Service e o Mobile.</li><li>Descrever as etapas de um projeto de BI.</li><li>Localizar as principais áreas da tela.</li><li>Criar um relatório interativo simples.</li></ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Fechamento do mês no PCP</span>
+<p>Todo mês alguém exporta relatórios do ERP, cola em uma planilha, refaz fórmulas e tabelas dinâmicas e envia por e-mail. Leva dias, cada área tem a sua versão e, quando o número chega, a decisão já passou.</p></div>
+<p><strong>Business Intelligence (BI)</strong> é transformar dados espalhados em informação para decidir. No Power BI, você constrói o tratamento e os cálculos <strong>uma vez</strong>. Depois, basta atualizar.</p>
+
+<h2 id="ecossistema">1.1 As três peças</h2>
+<div class="tabela"><table>
+<tr><th>Peça</th><th>O que é</th><th>Exemplo no PCP</th></tr>
+<tr><td><strong>Power BI Desktop</strong></td><td>Programa gratuito para Windows, onde o relatório é construído</td><td>O analista monta o painel de estoque</td></tr>
+<tr><td><strong>Power BI Service</strong></td><td>Site onde se publica, compartilha e atualiza</td><td>O gerente abre o painel atualizado no navegador</td></tr>
+<tr><td><strong>Power BI Mobile</strong></td><td>Aplicativo de celular e tablet</td><td>O supervisor consulta o painel no chão de fábrica</td></tr>
+</table></div>
+<p>Compartilhar pelo Service exige licenciamento. Preços e regras mudam: confirme na página oficial da Microsoft antes de comprar.</p>
+
+<h2 id="fluxo">1.2 O fluxo de um projeto</h2>
+<figure>
+<svg viewBox="0 0 900 100" role="img" aria-label="Obter, transformar, modelar, visualizar e publicar">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#184e77"/></marker></defs>
+  <g fill="#e8f1f8" stroke="#184e77"><rect x="5" y="15" width="140" height="68" rx="8"/><rect x="195" y="15" width="140" height="68" rx="8"/><rect x="385" y="15" width="140" height="68" rx="8"/><rect x="575" y="15" width="140" height="68" rx="8"/><rect x="765" y="15" width="130" height="68" rx="8"/></g>
+  <g text-anchor="middle" font-size="15" font-weight="600" fill="#17212b"><text x="75" y="45">1. Obter</text><text x="265" y="45">2. Transformar</text><text x="455" y="45">3. Modelar</text><text x="645" y="45">4. Visualizar</text><text x="830" y="45">5. Publicar</text></g>
+  <g text-anchor="middle" font-size="12" fill="#566574"><text x="75" y="68">Módulo 2</text><text x="265" y="68">Módulo 3</text><text x="455" y="68">Módulos 4 a 6</text><text x="645" y="68">Módulos 7 a 9</text><text x="830" y="68">Módulo 10</text></g>
+  <g stroke="#184e77" stroke-width="2" marker-end="url(#s)"><path d="M147 49H191"/><path d="M337 49H381"/><path d="M527 49H571"/><path d="M717 49H761"/></g>
+</svg>
+</figure>
+<div class="quadro alerta"><span class="rotulo">A frase do curso</span>A qualidade do painel é decidida na transformação e no modelo. Gráfico bonito sobre dado mal modelado mostra <strong>número errado com aparência profissional</strong>.</div>
+
+<h3>Vocabulário essencial</h3>
+<div class="tabela"><table>
+<tr><th>Termo</th><th>Significado</th></tr>
+<tr><td>Relatório</td><td>Páginas com visuais</td></tr>
+<tr><td>Modelo semântico</td><td>Tabelas, relacionamentos e medidas (antes chamado de conjunto de dados)</td></tr>
+<tr><td>Visual</td><td>Gráfico, cartão, tabela ou segmentação</td></tr>
+<tr><td>Dashboard (painel)</td><td>No Service, uma tela com blocos fixados. No dia a dia, qualquer relatório gerencial. O curso usa o sentido popular</td></tr>
+<tr><td>.pbix</td><td>Arquivo do Desktop, com dados, modelo e visuais</td></tr>
+</table></div>
+
+<h2 id="instalacao">1.3 Instalação e configuração</h2>
+<p>É preciso Windows 10 ou 11, com pelo menos 8 GB de RAM (16 GB é o ideal).</p>
+<ol>
+<li>Instale o <strong>Power BI Desktop</strong> pela Microsoft Store, que mantém o programa atualizado.</li>
+<li>Em <strong>Arquivo &gt; Opções e configurações &gt; Opções &gt; Carregamento de dados</strong>, desmarque <strong>data/hora automática</strong> para novos arquivos. No Módulo 4 você criará seu próprio calendário.</li>
+<li>Em <strong>Configurações regionais</strong>, confirme o idioma de importação <strong>Português (Brasil)</strong>.</li>
+</ol>
+<div class="quadro"><span class="rotulo">Separadores nas fórmulas</span>Este curso usa <strong>vírgula</strong> entre argumentos e <strong>ponto</strong> como decimal, que é o <a href="https://sqlbi.com/blog/marco/2020/05/20/standard-dax-separators-in-power-bi-desktop">padrão do Power BI Desktop desde 2020</a>. Se fórmulas corretas aparecerem com erro, veja nas opções regionais se os separadores DAX localizados estão ligados.</div>
+
+<h2 id="interface">1.4 Conheça a tela</h2>
+<div class="tabela"><table>
+<tr><th>Área</th><th>Para quê</th></tr>
+<tr><td>Faixa de opções</td><td>Comandos: obter dados, modelar, inserir, publicar</td></tr>
+<tr><td>Barra lateral esquerda</td><td>Alternar entre <strong>Relatório</strong>, <strong>Tabela</strong>, <strong>Modelo</strong>, <strong>Consulta DAX</strong> e <strong>TMDL</strong></td></tr>
+<tr><td>Tela (centro)</td><td>A página do relatório</td></tr>
+<tr><td>Visualizações</td><td>Escolher o visual e distribuir os campos</td></tr>
+<tr><td>Dados</td><td>Tabelas, colunas e medidas</td></tr>
+<tr><td>Filtros</td><td>Filtros do visual, da página e do relatório</td></tr>
+</table></div>
+
+<h2 id="exercicio">Exercício: o primeiro gráfico</h2>
+<ol>
+<li><strong>Início &gt; Obter dados &gt; Excel</strong> e escolha <code>Base_PCP_Estoque.xlsx</code>.</li>
+<li>Marque <code>fDemanda</code> e <code>dItens</code> e clique em <strong>Carregar</strong>.</li>
+<li>Na exibição Modelo, confira se há um relacionamento por <code>ItemID</code>. Se não houver, arraste a coluna de uma tabela sobre a da outra.</li>
+<li>Volte ao Relatório. Arraste <code>QtdPedida</code> para a tela e troque o visual por <strong>Cartão</strong>.</li>
+<li>Em uma área vazia, crie um <strong>gráfico de barras</strong> com <code>dItens[Grupo]</code> e <code>QtdPedida</code>.</li>
+<li>Clique na barra <strong>Mesas</strong> e observe o cartão.</li>
+<li>Salve como <code>Modulo01_PrimeiroRelatorio.pbix</code>.</li>
+</ol>
+<h3>Preveja antes de conferir</h3>
+<p>Por que o cartão muda quando você clica em uma barra?</p>
+<details><summary>Ver resposta e números</summary>
+<p>O clique aplica o filtro de grupo ao restante da página, e o cartão recalcula. Esse é o <strong>contexto de filtro</strong>, assunto central do Módulo 5.</p>
+<p>Sem seleção, o cartão mostra <strong>50.774</strong>. Com Mesas selecionado, <strong>7.508</strong>. O cartão pode abreviar os valores (“51 Mil”): mude as unidades de exibição para “Nenhum”.</p></details>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Situação</th><th>Explicação</th></tr>
+<tr><td>Mudei o Excel e o relatório não mudou</td><td>O .pbix guarda uma cópia. Clique em <strong>Atualizar</strong></td></tr>
+<tr><td>Quero instalar no Mac</td><td>O Desktop é só para Windows. É preciso uma máquina virtual; pelo navegador, a modelagem é limitada</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Explico a diferença entre Desktop, Service e Mobile.</li>
+<li>Cito as cinco etapas do fluxo.</li>
+<li>Alterno entre as exibições Relatório, Tabela e Modelo.</li>
+<li>Explico por que o cartão reage ao clique.</li>
+<li>Salvei meu primeiro .pbix.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

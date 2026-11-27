@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 5 · DAX: fundamentos</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 5 · Modelo e cálculo</div>
+  <h1>DAX: fundamentos</h1>
+  <p>Construa os primeiros indicadores de PCP e Estoque: atendimento, aderência ao plano, refugo, saldo e valor em estoque.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul>
+<li>Escolher entre coluna calculada e medida.</li>
+<li>Prever o resultado de uma medida a partir do <strong>contexto de filtro</strong>.</li>
+<li>Usar SUMX, CALCULATE, DIVIDE, REMOVEFILTERS e FILTER.</li>
+<li>Calcular o saldo de estoque sem cometer o erro de somá-lo no tempo.</li>
+</ul></div>
+<p><strong>Ponto de partida:</strong> o arquivo <code>Modulo04_Modelo.pbix</code>. Este é o módulo mais importante do curso; divida-o em várias sessões.</p>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Segunda-feira, 8h</span>
+<p>O coordenador de PCP pergunta: <em>“Quanto da demanda estamos atendendo? Cumprimos o plano? Quanto dinheiro está parado em estoque? O que está abaixo da segurança?”</em></p></div>
+<p>Cada resposta será uma <strong>medida</strong>: escrita uma vez, ela funciona por grupo, item, mês, cliente ou qualquer outro recorte que o modelo permita.</p>
+
+<h2 id="coluna-medida">5.1 Coluna calculada ou medida?</h2>
+<div class="tabela"><table>
+<tr><th></th><th>Coluna calculada</th><th>Medida</th></tr>
+<tr><td>Quando calcula</td><td>Na atualização dos dados</td><td>A cada interação no relatório</td></tr>
+<tr><td>Resultado</td><td>Um valor por linha</td><td>Um valor por contexto</td></tr>
+<tr><td>Memória</td><td>Ocupa espaço no modelo</td><td>Não armazena resultados</td></tr>
+<tr><td>Uso típico</td><td>Eixo, legenda, filtro</td><td>Números, somas, percentuais</td></tr>
+</table></div>
+<h3>Preveja antes de conferir</h3>
+<p>Coluna ou medida? (a) Faixa de lead time: “Curto” ou “Longo”. (b) Percentual de refugo. (c) Valor do estoque.</p>
+<details><summary>Ver resposta</summary>
+<p>(a) <strong>Coluna</strong>, porque será usada para agrupar e filtrar. (b) <strong>Medida</strong>: percentual precisa ser recalculado em cada recorte. (c) <strong>Medida</strong>: depende da data e dos itens selecionados.</p></details>
+<p>Antes de começar, crie a tabela de medidas: <strong>Início &gt; Inserir dados</strong>, com o nome <code>_Medidas</code>. Após criar a primeira medida nela, oculte a coluna vazia.</p>
+
+<h2 id="agregacoes">5.2 Primeiras medidas: agregações</h2>
+<p>Em DAX, escreva colunas como <code>Tabela[Coluna]</code> e medidas apenas como <code>[Medida]</code>. Este curso usa vírgula para separar argumentos.</p>
+<pre><code>Qtd Pedida = SUM(fDemanda[QtdPedida])</code></pre>
+<pre><code>Qtd Atendida = SUM(fDemanda[QtdAtendida])</code></pre>
+<pre><code>Linhas de Pedido = COUNTROWS(fDemanda)</code></pre>
+<pre><code>Clientes com Pedido = DISTINCTCOUNT(fDemanda[ClienteID])</code></pre>
+<div class="tabela"><table>
+<tr><th>Função</th><th>Pergunta</th></tr>
+<tr><td><code>SUM</code></td><td>Qual é o total da coluna?</td></tr>
+<tr><td><code>COUNTROWS</code></td><td>Quantas linhas existem?</td></tr>
+<tr><td><code>DISTINCTCOUNT</code></td><td>Quantos valores diferentes existem?</td></tr>
+<tr><td><code>AVERAGE</code>, <code>MIN</code>, <code>MAX</code></td><td>Média, menor e maior valor</td></tr>
+</table></div>
+<div class="quadro"><span class="rotulo">Uma sutileza</span>
+<code>Linhas de Pedido</code> conta <strong>linhas</strong>. Se um mesmo número de pedido tivesse vários itens, seria preciso usar <code>DISTINCTCOUNT(fDemanda[Pedido])</code> para contar pedidos. Sempre volte ao grão da tabela.</div>
+
+<h2 id="contexto">5.3 Contexto de filtro</h2>
+<p>Coloque <code>[Qtd Pedida]</code> em um cartão e depois em uma matriz com <code>dItens[Grupo]</code> nas linhas e <code>dCalendario[Ano]</code> nas colunas. A fórmula é a mesma, mas cada célula mostra um número. Antes de calcular, o Power BI aplica os filtros que valem <strong>naquela posição</strong>: linhas, colunas, segmentações, painel de filtros e seleções em outros visuais.</p>
+
+<figure>
+<svg viewBox="0 0 900 150" role="img" aria-label="O filtro de grupo passa de dItens para fDemanda antes da soma">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#184e77"/></marker></defs>
+  <g fill="#e8f1f8" stroke="#184e77"><rect x="5" y="25" width="195" height="95" rx="8"/><rect x="235" y="25" width="195" height="95" rx="8"/><rect x="465" y="25" width="195" height="95" rx="8"/><rect x="695" y="25" width="200" height="95" rx="8"/></g>
+  <g text-anchor="middle" font-size="14" fill="#17212b">
+    <g font-weight="700"><text x="102" y="54">1. Célula</text><text x="332" y="54">2. Dimensão</text><text x="562" y="54">3. Fato</text><text x="795" y="54">4. Cálculo</text></g>
+    <text x="102" y="82">Grupo = Mesas</text><text x="102" y="102">Ano = 2026</text>
+    <text x="332" y="82">dItens e dCalendario</text><text x="332" y="102">ficam filtradas</text>
+    <text x="562" y="82">sobram só as linhas</text><text x="562" y="102">relacionadas</text>
+    <text x="795" y="82">SUM soma o que</text><text x="795" y="102">sobrou</text>
+  </g>
+  <g stroke="#184e77" stroke-width="2" marker-end="url(#s)"><path d="M202 72H231"/><path d="M432 72H461"/><path d="M662 72H691"/></g>
+</svg>
+<figcaption>Para entender qualquer número, pergunte: <strong>quais filtros chegaram à tabela fato?</strong></figcaption>
+</figure>
+
+<h3>Preveja antes de conferir</h3>
+<p>Uma matriz mostra <code>[Qtd Pedida]</code> por Grupo e há uma segmentação com Ano = 2025. Quais filtros atuam na linha “Cadeiras”? E na linha de total?</p>
+<details><summary>Ver resposta</summary>
+<p>Linha Cadeiras: Grupo = Cadeiras <strong>e</strong> Ano = 2025. Total: apenas Ano = 2025. O total <strong>não é a soma das células visíveis</strong>; é a medida recalculada no contexto do total.</p></details>
+
+<h2 id="sumx">5.4 Contexto de linha e SUMX</h2>
+<p>A receita atendida precisa multiplicar quantidade por preço <strong>em cada linha</strong>, e só depois somar. Funções terminadas em X fazem esse percurso:</p>
+<pre><code>Receita Atendida =
+SUMX(
+    fDemanda,
+    fDemanda[QtdAtendida] * fDemanda[PrecoUnitario]
+)</code></pre>
+<div class="quadro alerta"><span class="rotulo">O erro clássico</span>
+<code>SUM(fDemanda[QtdAtendida]) * SUM(fDemanda[PrecoUnitario])</code> multiplica dois totais e gera um número absurdo, sem nenhuma mensagem de erro.</div>
+<p>O <strong>contexto de linha</strong> é a “linha atual” durante o percurso. Para buscar um atributo de uma dimensão nessa linha, use <code>RELATED</code>, como em <code>RELATED(dItens[CustoPadrao])</code>.</p>
+
+<h2 id="calculate">5.5 CALCULATE: mudar o contexto</h2>
+<p><code>CALCULATE(expressão, filtros…)</code> avalia uma expressão depois de modificar o contexto de filtro.</p>
+<p>Pedidos em aberto ainda não tiveram chance de ser atendidos. Por isso, o indicador de atendimento deve considerar somente os pedidos já encerrados:</p>
+<pre><code>Qtd Pedida Encerrada =
+CALCULATE(
+    [Qtd Pedida],
+    fDemanda[Status] &lt;&gt; "Em Aberto"
+)</code></pre>
+<p>Para a produção, crie:</p>
+<pre><code>Qtd Produzida = SUM(fProducao[QtdBoa])</code></pre>
+<pre><code>Qtd Refugo = SUM(fProducao[QtdRefugo])</code></pre>
+<pre><code>Qtd Planejada = SUM(fPlanoProducao[QtdPlano])</code></pre>
+<div class="quadro"><span class="rotulo">Substituição de filtro</span>
+Um filtro simples dentro do CALCULATE <strong>substitui</strong> o filtro existente na mesma coluna. Se <code>Status</code> estiver nas linhas de uma tabela, <code>[Qtd Pedida Encerrada]</code> ignorará o status de cada linha. Para <em>somar</em> a condição ao filtro existente, envolva-a em <code>KEEPFILTERS</code>.</div>
+<p>Vários filtros separados por vírgula funcionam como <strong>E</strong>. Para <strong>OU</strong> na mesma coluna, use <code>IN</code>, como em <code>dItens[Grupo] IN { "Mesas", "Estantes" }</code>.</p>
+
+<h2 id="divide">5.6 Indicadores com DIVIDE</h2>
+<p><code>DIVIDE</code> devolve vazio quando o denominador é zero ou vazio.</p>
+<pre><code>Nível de Atendimento % =
+DIVIDE([Qtd Atendida], [Qtd Pedida Encerrada])</code></pre>
+<pre><code>Aderência ao Plano % =
+DIVIDE([Qtd Produzida], [Qtd Planejada])</code></pre>
+<pre><code>Refugo % =
+DIVIDE([Qtd Refugo], [Qtd Produzida] + [Qtd Refugo])</code></pre>
+<div class="quadro chao"><span class="rotulo">Defina o indicador antes da fórmula</span>
+<p>Cada empresa calcula esses indicadores de um jeito. Registre a definição na descrição da medida.</p>
+<ul>
+<li><strong>Nível de atendimento</strong> aqui é por <em>quantidade</em> e não considera prazo. O OTIF, que exige completo <em>e</em> no prazo, vem no Módulo 6.</li>
+<li><strong>Aderência ao plano</strong> aqui compara volumes. Produzir o item errado em excesso pode compensar a falta de outro no total, por isso analise também item a item. Um valor acima de 100% significa produção acima do plano, o que nem sempre é bom.</li>
+</ul></div>
+
+<h2 id="removefilters">5.7 Participação no total: REMOVEFILTERS</h2>
+<pre><code>% da Receita =
+DIVIDE(
+    [Receita Atendida],
+    CALCULATE([Receita Atendida], REMOVEFILTERS(dItens))
+)</code></pre>
+<p>O numerador respeita o item ou grupo da linha. O denominador remove os filtros de <code>dItens</code>, mas mantém os de ano, cliente e outras dimensões.</p>
+
+<h2 id="saldo">5.8 Saldo de estoque: a medida que não se soma no tempo</h2>
+<p>Pedidos de janeiro mais pedidos de fevereiro dão os pedidos do bimestre. Já o <strong>estoque</strong> de janeiro mais o de fevereiro não significa nada. O saldo é uma <strong>medida semiaditiva</strong>: pode ser somado entre itens de mesma unidade e entre depósitos, mas não entre datas.</p>
+<p>Nesta base, o saldo em uma data é a soma de <strong>todas as movimentações desde o início até aquela data</strong>. Entradas são positivas e saídas, negativas.</p>
+<pre><code>Saldo Estoque =
+VAR _DataRef = MAX(dCalendario[Data])
+VAR _UltimaCarga =
+    CALCULATE(MAX(fMovimentos[Data]), REMOVEFILTERS())
+RETURN
+    IF(
+        MIN(dCalendario[Data]) &lt;= _UltimaCarga,
+        CALCULATE(
+            SUM(fMovimentos[Quantidade]),
+            REMOVEFILTERS(dCalendario),
+            dCalendario[Data] &lt;= _DataRef
+        )
+    )</code></pre>
+<div class="tabela"><table>
+<tr><th>Trecho</th><th>O que faz</th></tr>
+<tr><td><code>VAR _DataRef</code></td><td>Guarda o último dia do período da célula. Em março, é 31/03.</td></tr>
+<tr><td><code>VAR _UltimaCarga</code></td><td>Descobre até quando há dados, sem nenhum filtro.</td></tr>
+<tr><td><code>IF(…)</code></td><td>Evita repetir o último saldo em meses futuros, como nov./2026.</td></tr>
+<tr><td><code>REMOVEFILTERS(dCalendario)</code></td><td>Libera o histórico anterior ao período.</td></tr>
+<tr><td><code>dCalendario[Data] &lt;= _DataRef</code></td><td>Aplica o novo intervalo: do início até a data de referência.</td></tr>
+</table></div>
+<p><code>VAR</code> guarda um valor calculado no contexto onde foi declarado. Por isso <code>_DataRef</code> não muda quando o CALCULATE altera as datas.</p>
+
+<h3>Valor em estoque</h3>
+<pre><code>Valor em Estoque =
+SUMX(
+    dItens,
+    [Saldo Estoque] * dItens[CustoPadrao]
+)</code></pre>
+<p>O SUMX percorre os itens. Ao chamar uma <strong>medida</strong> dentro desse percurso, a linha atual vira filtro: é a <strong>transição de contexto</strong>. Assim, cada saldo é multiplicado pelo custo do próprio item.</p>
+<div class="quadro"><span class="rotulo">Limite do cálculo</span>
+O valor usa <strong>custo padrão</strong> atual. Ele não substitui a valorização contábil por custo médio, que depende das regras do ERP.</div>
+
+<h3>Itens abaixo do estoque de segurança</h3>
+<pre><code>Itens Abaixo da Segurança =
+COUNTROWS(
+    FILTER(
+        dItens,
+        NOT ISBLANK([Saldo Estoque])
+            &amp;&amp; [Saldo Estoque] &lt; dItens[EstoqueSeguranca]
+    )
+)</code></pre>
+<p>A condição usa uma medida, então precisa de <code>FILTER</code>. O teste com <code>ISBLANK</code> é necessário porque, em comparações numéricas, o DAX trata vazio como zero. Sem ele, todos os itens apareceriam como críticos em meses futuros.</p>
+
+<h2 id="formatacao">5.9 Formatação e organização</h2>
+<ul>
+<li>Formate na <strong>medida</strong>: percentuais com 1 ou 2 casas, valores em R$ e quantidades com separador de milhar.</li>
+<li>Crie pastas de exibição: <em>Demanda</em>, <em>Produção</em> e <em>Estoque</em>.</li>
+<li>Preencha a <strong>descrição</strong> com a regra de negócio, por exemplo: “Quantidade atendida ÷ quantidade pedida, sem pedidos em aberto”.</li>
+</ul>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<h3>Parte A: totais gerais</h3>
+<p>Crie todas as medidas do módulo e coloque-as em cartões, <strong>sem filtros</strong>.</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table>
+<tr><th>Medida</th><th class="n">Valor esperado</th></tr>
+<tr><td>Qtd Pedida</td><td class="n">50.774</td></tr>
+<tr><td>Qtd Atendida</td><td class="n">46.956</td></tr>
+<tr><td>Linhas de Pedido</td><td class="n">6.650</td></tr>
+<tr><td>Clientes com Pedido</td><td class="n">15</td></tr>
+<tr><td>Receita Atendida</td><td class="n">R$ 11.266.861,30</td></tr>
+<tr><td>Qtd Pedida Encerrada</td><td class="n">50.053</td></tr>
+<tr><td>Nível de Atendimento %</td><td class="n">93,81%</td></tr>
+<tr><td>Qtd Produzida</td><td class="n">46.267</td></tr>
+<tr><td>Qtd Refugo</td><td class="n">1.278</td></tr>
+<tr><td>Refugo %</td><td class="n">2,69%</td></tr>
+<tr><td>Qtd Planejada</td><td class="n">50.270</td></tr>
+<tr><td>Aderência ao Plano %</td><td class="n">92,04%</td></tr>
+<tr><td>Valor em Estoque</td><td class="n">R$ 267.562,36</td></tr>
+<tr><td>Itens Abaixo da Segurança</td><td class="n">5</td></tr>
+</table></div></details>
+
+<h3>Parte B: por grupo de produto</h3>
+<p>Monte uma tabela com Grupo, Nível de Atendimento %, Aderência ao Plano %, Refugo % e % da Receita. Filtre <code>dItens[Tipo] = "Produto Acabado"</code>. Antes de olhar o gabarito, anote qual grupo você investigaria primeiro.</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table>
+<tr><th>Grupo</th><th class="n">Atendimento</th><th class="n">Aderência</th><th class="n">Refugo</th><th class="n">% da Receita</th></tr>
+<tr><td>Cadeiras</td><td class="n">93,59%</td><td class="n">92,29%</td><td class="n">2,64%</td><td class="n">47,50%</td></tr>
+<tr><td>Estantes</td><td class="n">93,74%</td><td class="n">91,38%</td><td class="n">2,89%</td><td class="n">27,76%</td></tr>
+<tr><td>Mesas</td><td class="n">94,86%</td><td class="n">91,95%</td><td class="n">2,59%</td><td class="n">24,74%</td></tr>
+</table></div>
+<p><strong>Leitura:</strong> não há resposta única. Cadeiras têm o menor atendimento e quase metade da receita, portanto o maior impacto. Estantes têm a menor aderência e o maior refugo. Uma boa análise diz qual critério usou.</p></details>
+
+<h3>Parte C: o estoque no tempo</h3>
+<p>Em uma matriz com <code>Ano</code> e <code>Mes</code>, mostre o Valor em Estoque. Depois, filtre o item <strong>PA-001</strong> e observe o Saldo Estoque.</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table>
+<tr><th>Posição no fim de</th><th class="n">Valor em Estoque</th><th class="n">Saldo PA-001</th></tr>
+<tr><td>jun./2025</td><td class="n">R$ 236.721,40</td><td class="n">73</td></tr>
+<tr><td>dez./2025</td><td class="n">R$ 309.420,40</td><td class="n">2</td></tr>
+<tr><td>jun./2026</td><td class="n">R$ 288.486,90</td><td class="n">95</td></tr>
+<tr><td>set./2026</td><td class="n">R$ 270.555,88</td><td class="n">86</td></tr>
+<tr><td>out./2026</td><td class="n">R$ 267.562,36</td><td class="n">122</td></tr>
+</table></div>
+<p>O total de 2025 deve ser igual ao de dezembro de 2025, e não à soma dos meses. Novembro e dezembro de 2026 devem ficar vazios.</p>
+<p>O PA-001 fechou 2025 com 2 unidades, para um estoque de segurança de 210. O valor total do estoque, sozinho, não revelaria esse risco.</p></details>
+
+<h3>Desafio</h3>
+<p>Na posição de 31/10/2026, quais produtos acabados estão abaixo do estoque de segurança? Há algum zerado? Monte uma tabela com Item, Saldo Estoque e EstoqueSeguranca (em “Não resumir”) e proponha a prioridade de produção.</p>
+<details><summary>Ver gabarito</summary>
+<div class="tabela"><table>
+<tr><th>Código</th><th>Item</th><th class="n">Saldo</th><th class="n">Segurança</th><th class="n">Saldo ÷ segurança</th></tr>
+<tr><td>PA-006</td><td>Armário 2 Portas</td><td class="n">0</td><td class="n">30</td><td class="n">0%</td></tr>
+<tr><td>PA-003</td><td>Mesa Escritório 120</td><td class="n">17</td><td class="n">60</td><td class="n">28%</td></tr>
+<tr><td>PA-005</td><td>Estante Aço 5P</td><td class="n">31</td><td class="n">80</td><td class="n">39%</td></tr>
+<tr><td>PA-001</td><td>Cadeira Fixa</td><td class="n">122</td><td class="n">210</td><td class="n">58%</td></tr>
+<tr><td>PA-004</td><td>Mesa Reunião 200</td><td class="n">10</td><td class="n">15</td><td class="n">67%</td></tr>
+</table></div>
+<p>Começar pelo item zerado é razoável, mas a prioridade real também depende de carteira de pedidos, OPs já abertas, lead time e disponibilidade de material. O saldo é só o primeiro filtro.</p></details>
+<p>Salve como <code>Modulo05_DAX.pbix</code>.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa provável</th><th>Correção</th></tr>
+<tr><td>Receita absurdamente alta</td><td>Multiplicação de dois SUM</td><td>Use SUMX</td></tr>
+<tr><td>Saldo mostra só a variação do mês</td><td>Uso de SUM simples na quantidade</td><td>Acumule desde o início, como na seção 5.8</td></tr>
+<tr><td>Saldo repetido em meses futuros</td><td>Falta o teste da última carga</td><td>Mantenha o IF da medida</td></tr>
+<tr><td>Atendimento menor que o gabarito (92,48%)</td><td>Pedidos em aberto no denominador</td><td>Use Qtd Pedida Encerrada</td></tr>
+<tr><td>Quantidade total de estoque sem sentido</td><td>Soma de unidades diferentes</td><td>Analise por item ou use valor</td></tr>
+<tr><td>Percentual do total sempre 100%</td><td>O denominador não removeu o filtro da dimensão usada</td><td>Revise o REMOVEFILTERS</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Escolho entre coluna calculada e medida e justifico.</li>
+<li>Descrevo o contexto de filtro de qualquer célula, inclusive a de total.</li>
+<li>Explico por que a receita precisa de SUMX.</li>
+<li>Explico o que o CALCULATE modifica.</li>
+<li>Explico por que o saldo não se soma no tempo.</li>
+<li>Digo qual regra de negócio cada indicador usa.</li>
+<li>Conferi os gabaritos das partes A, B e C.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

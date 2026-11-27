@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 12 · Projetos finais</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 12 · Projetos</div>
+  <h1>Projetos finais de PCP e Estoque</h1>
+  <p>Três entregas completas: uma guiada, uma semiguiada e uma autônoma.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Como trabalhar</span>Outra pessoa faz o papel de <strong>cliente</strong> e pergunta: “De onde vem esse número?”, “Por que mudou?”, “O que eu faço com isso?”. A entrega só termina quando você consegue responder.</div>
+
+<h2 id="projeto1">Projeto 1: Painel de S&amp;OP (guiado)</h2>
+<div class="tabela"><table><tr><th>Briefing</th><th>Resposta</th></tr>
+<tr><td>Usuários</td><td>Gerência industrial, PCP, comercial</td></tr>
+<tr><td>Decisão</td><td>Ajustar o plano e priorizar a produção</td></tr>
+<tr><td>Perguntas</td><td>Atendemos a demanda? Cumprimos o plano? Onde está o risco? Como estão as linhas?</td></tr></table></div>
+<div class="tabela"><table><tr><th>Página</th><th>Conteúdo</th></tr>
+<tr><td>1. Resumo</td><td>Atendimento, OTIF, aderência e valor em estoque com referência; itens críticos; título dinâmico</td></tr>
+<tr><td>2. Demanda e atendimento</td><td>Tendência com período comparável, OTIF por cliente, ranking de itens</td></tr>
+<tr><td>3. Produção</td><td>Plano × produzido por item, OEE por linha, refugo, OPs no prazo</td></tr>
+<tr><td>4. Estoque</td><td>Cobertura com semáforo, valor por grupo, evolução</td></tr>
+<tr><td>5. Ficha do Item</td><td>Drillthrough com histórico e pendências</td></tr>
+<tr><td>6. Sobre</td><td>Fontes, definições, premissas, responsável e datas</td></tr></table></div>
+<details><summary>Números de controle (sem filtros; posição em 31/10/2026)</summary>
+<div class="tabela"><table><tr><th>Indicador</th><th class="n">Valor</th></tr>
+<tr><td>Nível de Atendimento</td><td class="n">93,81%</td></tr><tr><td>OTIF</td><td class="n">81,61%</td></tr><tr><td>Aderência ao Plano</td><td class="n">92,04%</td></tr><tr><td>Refugo</td><td class="n">2,69%</td></tr><tr><td>OEE</td><td class="n">75,47%</td></tr><tr><td>OPs no prazo</td><td class="n">84,40%</td></tr><tr><td>Valor em Estoque</td><td class="n">R$ 267.562,36</td></tr><tr><td>Itens abaixo da segurança</td><td class="n">5</td></tr><tr><td>Demanda 2026 vs. mesmo período</td><td class="n">+11,27%</td></tr></table></div></details>
+
+<h2 id="projeto2">Projeto 2: Suprimentos (semiguiado)</h2>
+<p>Pergunta central: <strong>quais materiais e fornecedores colocam a produção em risco?</strong> Você escreve as medidas. Use como ponto de partida:</p>
+<pre><code>Compras Recebidas =
+CALCULATE(
+    COUNTROWS(fCompras),
+    KEEPFILTERS(NOT ISBLANK(fCompras[DataRecebimento]))
+)</code></pre>
+<p>Crie também:</p>
+<ul>
+<li><strong>Fornecedor no Prazo %:</strong> recebidas até a data prevista ÷ recebidas.</li>
+<li><strong>Atraso Médio (dias):</strong> média dos dias de atraso das recebidas, com zero para as adiantadas e pontuais.</li>
+<li><strong>Compras em Aberto</strong>, em quantidade de ordens e em R$.</li>
+<li><strong>Valor Comprado</strong>, pela data do pedido.</li>
+<li>Uma lista de risco que cruze cobertura, lead time, estoque de segurança, classe ABC e compras em aberto.</li>
+</ul>
+<details><summary>Dica de DAX para o atraso</summary>
+<pre><code>Atraso Médio (dias) =
+AVERAGEX(
+    FILTER(fCompras, NOT ISBLANK(fCompras[DataRecebimento])),
+    MAX(0, DATEDIFF(fCompras[DataPrevista], fCompras[DataRecebimento], DAY))
+)</code></pre></details>
+<details><summary>Gabarito (sem filtros)</summary>
+<p>385 ordens: <strong>371 recebidas</strong> e <strong>14 em aberto</strong> (R$ 208.620,00). Valor total comprado: <strong>R$ 5.219.364,00</strong>. No prazo: <strong>74,93%</strong>.</p>
+<div class="tabela"><table><tr><th>Fornecedor</th><th class="n">Recebidas</th><th class="n">No prazo</th><th class="n">Atraso médio</th></tr>
+<tr><td>Aços Paraná</td><td class="n">27</td><td class="n">66,67%</td><td class="n">3,07</td></tr>
+<tr><td>Painéis Sul</td><td class="n">62</td><td class="n">67,74%</td><td class="n">2,97</td></tr>
+<tr><td>Ferragens União</td><td class="n">60</td><td class="n">70,00%</td><td class="n">2,75</td></tr>
+<tr><td>Conforto Espumas</td><td class="n">61</td><td class="n">72,13%</td><td class="n">2,77</td></tr>
+<tr><td>PackBem Embalagens</td><td class="n">32</td><td class="n">78,13%</td><td class="n">1,78</td></tr>
+<tr><td>Mecanismos Orion</td><td class="n">61</td><td class="n">80,33%</td><td class="n">1,75</td></tr>
+<tr><td>Metalúrgica Vale</td><td class="n">37</td><td class="n">81,08%</td><td class="n">1,70</td></tr>
+<tr><td>Química Cores</td><td class="n">31</td><td class="n">90,32%</td><td class="n">0,97</td></tr></table></div>
+<p>Compare também o número de ordens: poucas ordens tornam o percentual instável.</p></details>
+<h3>Desafio</h3>
+<p>No fim de outubro, nenhuma matéria-prima está abaixo da segurança, mas há produtos acabados em falta. O que isso sugere? O que falta verificar?</p>
+<details><summary>Linha de raciocínio</summary><p>Na posição final, o saldo de materiais não parece ser a restrição, o que torna a capacidade, a política de produção, a demanda acima do previsto ou os atrasos de OP hipóteses a testar. Isso <strong>não prova</strong> que nunca faltou material: examine a posição ao longo do tempo, o que está comprometido com OPs abertas e o histórico de quantidades produzidas abaixo do planejado.</p></details>
+
+<h2 id="projeto3">Projeto 3: livre (autônomo)</h2>
+<ol><li>Briefing.</li><li>Fontes e responsáveis.</li><li>Modelo no papel, com o grão de cada fato.</li><li>Protótipo desenhado.</li><li>Dados, modelo, medidas e visuais, nessa ordem.</li><li>Três rodadas de retorno do cliente.</li><li>Publicação e documentação.</li></ol>
+<div class="quadro alerta"><span class="rotulo">Dados reais</span>Só use dados da empresa com autorização. Remova informações sensíveis e não publique em ambientes pessoais.</div>
+<div class="tabela"><table><tr><th>Tema</th><th>Indicadores</th></tr>
+<tr><td>Inventário rotativo</td><td>Acuracidade, divergência em quantidade e valor, itens contados</td></tr>
+<tr><td>Obsolescência</td><td>Itens sem movimento, idade do estoque, valor parado</td></tr>
+<tr><td>Lotes e validade</td><td>Valor a vencer por faixa, perdas, atendimento a FEFO</td></tr>
+<tr><td>Armazém</td><td>Ocupação, tempo de separação, erros de expedição</td></tr>
+<tr><td>Previsão de demanda</td><td>Erro e viés da previsão</td></tr>
+<tr><td>Manutenção</td><td>MTBF, MTTR, paradas por causa</td></tr></table></div>
+<p>A base do curso não contém lotes, contagens físicas nem causas de parada: esses temas pedem dados próprios.</p>
+
+<h2 id="rubrica">Rubrica (100 pontos)</h2>
+<div class="tabela"><table><tr><th>Critério</th><th class="n">Pontos</th><th>Evidências</th></tr>
+<tr><td>Dados</td><td class="n">20</td><td>Tipos corretos, duplicidades tratadas, consultas organizadas, parâmetros</td></tr>
+<tr><td>Modelo</td><td class="n">20</td><td>Grão declarado, estrela, calendário, relacionamentos corretos</td></tr>
+<tr><td>DAX</td><td class="n">20</td><td>Definições claras, semiaditivas corretas, comparação justa, números conferidos</td></tr>
+<tr><td>Design</td><td class="n">20</td><td>Hierarquia visual, referências, acessibilidade, teste dos 5 segundos</td></tr>
+<tr><td>Entrega e decisão</td><td class="n">20</td><td>Atualização, segurança, página Sobre e recomendação com seus limites</td></tr></table></div>
+
+<h2 id="entrega">Checklist final de entrega</h2>
+<ul class="check">
+<li>Conferi os números em três recortes.</li>
+<li>Testei combinações de filtros.</li>
+<li>Não há soma de unidades diferentes nem de saldos no tempo.</li>
+<li>As comparações usam períodos equivalentes.</li>
+<li>A data de referência dos dados está visível.</li>
+<li>A página Sobre está completa.</li>
+<li>Atualização, falhas e acessos foram testados, quando publicado.</li>
+<li>O arquivo tem nome padronizado e cópia de segurança.</li>
+</ul>
+
+<h2 id="continuar">Para continuar aprendendo</h2>
+<ul>
+<li>Recrie um painel bem feito e compare as escolhas.</li>
+<li>A certificação PL-300 serve como roteiro de estudo. Confira o conteúdo atual no Microsoft Learn.</li>
+<li>Fontes úteis: Microsoft Learn, blog do Power BI, comunidade Fabric e SQLBI.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

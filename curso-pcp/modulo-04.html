@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 4 · Modelagem de dados</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa">
+  <div class="selo">Módulo 4 · Modelo e cálculo</div>
+  <h1>Modelagem de dados</h1>
+  <p>Você vai transformar 11 tabelas soltas em um modelo em que demanda, plano, produção, compras e estoque conversam entre si.</p>
+</header>
+
+<div class="quadro ok"><span class="rotulo">Ao final, você será capaz de</span>
+<ul>
+<li>Separar tabelas fato e dimensão e declarar a <strong>granularidade</strong> de cada uma.</li>
+<li>Montar um modelo em estrela com várias fatos compartilhando dimensões.</li>
+<li>Criar a tabela calendário e explicar por que ela é indispensável.</li>
+<li>Validar o modelo com números de controle.</li>
+</ul></div>
+
+<h2 id="problema">Situação-problema</h2>
+<div class="quadro chao"><span class="rotulo">Reunião de S&amp;OP</span>
+<p>A gerência pede, na mesma tela e por grupo de produto: <strong>o que foi pedido, o que foi planejado, o que foi produzido e o que há em estoque</strong>. Hoje cada número vem de uma planilha diferente, montada com PROCV, e os totais não batem.</p></div>
+<p>O problema não é de fórmula, e sim de estrutura: as quatro informações precisam ser filtradas pelo <strong>mesmo cadastro de itens</strong> e pelo <strong>mesmo calendário</strong>. É isso que a modelagem resolve.</p>
+
+<h2 id="fato-dimensao">4.1 Fatos, dimensões e granularidade</h2>
+<div class="tabela"><table>
+<tr><th></th><th>Tabela fato</th><th>Tabela dimensão</th></tr>
+<tr><td>Guarda</td><td>Eventos e quantidades: movimentações, pedidos, ordens</td><td>Descrições: itens, depósitos, linhas, datas</td></tr>
+<tr><td>Tamanho</td><td>Muitas linhas, e cresce todo dia</td><td>Poucas linhas, e muda pouco</td></tr>
+<tr><td>Responde</td><td>“Quanto?”</td><td>“De quê? De quem? Quando? Onde?”</td></tr>
+</table></div>
+<p><strong>Granularidade</strong> é o que uma linha representa. Antes de relacionar qualquer tabela, complete a frase <em>“uma linha desta tabela é…”</em>. Se não conseguir, pare e investigue os dados.</p>
+
+<h3>Preveja antes de conferir</h3>
+<p>Classifique cada tabela como fato ou dimensão e declare o grão: <code>fDemanda</code>, <code>fPlanoProducao</code>, <code>dItens</code> e <code>bEstrutura</code>.</p>
+<details><summary>Ver resposta</summary>
+<ul>
+<li><code>fDemanda</code>: fato. Uma linha de pedido de venda (um item para um cliente em uma data).</li>
+<li><code>fPlanoProducao</code>: fato. A quantidade planejada de <strong>um item em um mês</strong>. Não tem dia, cliente nem linha.</li>
+<li><code>dItens</code>: dimensão. Um item.</li>
+<li><code>bEstrutura</code>: nem uma coisa nem outra no sentido clássico. É uma tabela de estrutura que liga um item (pai) a outro (componente).</li>
+</ul></details>
+
+<h2 id="estrela">4.2 O modelo em estrela com várias fatos</h2>
+<p>Em um caso simples, há uma fato no centro e dimensões ao redor. Em PCP há várias fatos, e elas <strong>nunca se relacionam entre si</strong>: encontram-se nas dimensões compartilhadas.</p>
+
+<figure>
+<svg viewBox="0 0 900 370" role="img" aria-label="Dimensões dItens e dCalendario filtram as cinco tabelas fato">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#184e77"/></marker></defs>
+  <g stroke="#184e77" stroke-width="1.3" fill="none" marker-end="url(#s)" opacity=".55">
+    <path d="M300 68L90 158"/><path d="M300 68L270 158"/><path d="M300 68L450 158"/><path d="M300 68L630 158"/><path d="M300 68L810 158"/>
+    <path d="M600 68L90 158"/><path d="M600 68L270 158"/><path d="M600 68L450 158"/><path d="M600 68L630 158"/><path d="M600 68L810 158"/>
+    <path d="M90 300V216"/><path d="M270 300V216"/><path d="M450 300L450 216"/><path d="M810 300V216"/>
+  </g>
+  <g fill="#184e77"><rect x="220" y="20" width="160" height="48" rx="8"/><rect x="520" y="20" width="160" height="48" rx="8"/></g>
+  <g fill="#fff4de" stroke="#9a5b00"><rect x="10" y="162" width="160" height="52" rx="8"/><rect x="190" y="162" width="160" height="52" rx="8"/><rect x="370" y="162" width="160" height="52" rx="8"/><rect x="550" y="162" width="160" height="52" rx="8"/><rect x="730" y="162" width="160" height="52" rx="8"/></g>
+  <g fill="#e8f1f8" stroke="#184e77"><rect x="10" y="302" width="160" height="48" rx="8"/><rect x="190" y="302" width="160" height="48" rx="8"/><rect x="370" y="302" width="160" height="48" rx="8"/><rect x="730" y="302" width="160" height="48" rx="8"/></g>
+  <g text-anchor="middle" font-size="15" font-weight="600">
+    <g fill="#fff"><text x="300" y="50">dItens</text><text x="600" y="50">dCalendario</text></g>
+    <g fill="#17212b"><text x="90" y="193">fMovimentos</text><text x="270" y="193">fDemanda</text><text x="450" y="193">fProducao</text><text x="630" y="193">fPlanoProducao</text><text x="810" y="193">fCompras</text>
+    <text x="90" y="332">dDepositos</text><text x="270" y="332">dClientes</text><text x="450" y="332">dLinhas</text><text x="810" y="332">dFornecedores</text></g>
+  </g>
+</svg>
+<figcaption>Azul escuro: dimensões compartilhadas. Amarelo: fatos. Azul claro: dimensões próprias. As setas mostram o sentido do filtro, sempre <strong>da dimensão para a fato</strong>.</figcaption>
+</figure>
+
+<h2 id="relacionamentos">4.3 Relacionamentos</h2>
+<h3>As três propriedades</h3>
+<div class="tabela"><table>
+<tr><th>Propriedade</th><th>Padrão a seguir</th><th>Por quê</th></tr>
+<tr><td><strong>Cardinalidade</strong></td><td>Um para muitos (1:*)</td><td>Um item aparece uma vez em dItens e muitas vezes nas fatos.</td></tr>
+<tr><td><strong>Direção do filtro</strong></td><td>Única, do lado 1 para o lado muitos</td><td>Filtro bidirecional cria caminhos ambíguos, principalmente com várias fatos.</td></tr>
+<tr><td><strong>Ativo / inativo</strong></td><td>Só um ativo entre duas tabelas</td><td>Os inativos são usados por medidas específicas (Módulo 6).</td></tr>
+</table></div>
+
+<h3>Passo a passo</h3>
+<ol>
+<li>Importe as 11 abas de <code>Base_PCP_Estoque.xlsx</code> usando <strong>Transformar dados</strong>.</li>
+<li>No Power Query, confira os tipos: colunas de data como <strong>Data</strong>, IDs como <strong>Número inteiro</strong> e <code>QtdPorUnidade</code> e <code>fMovimentos[Quantidade]</code> como <strong>Número decimal</strong>. Clique em <strong>Fechar e Aplicar</strong>.</li>
+<li>Abra a exibição <strong>Modelo</strong>. O Power BI pode ter criado relacionamentos sozinho: confira um a um e apague os que não estiverem na tabela abaixo.</li>
+<li>Crie o calendário (seção 4.4).</li>
+<li>Arraste a chave da dimensão sobre a coluna correspondente da fato.</li>
+</ol>
+
+<div class="tabela"><table>
+<tr><th class="n">#</th><th>Lado muitos (fato)</th><th>Lado 1 (dimensão)</th><th>Estado</th></tr>
+<tr><td class="n">1</td><td>fMovimentos[ItemID]</td><td>dItens[ItemID]</td><td>Ativo</td></tr>
+<tr><td class="n">2</td><td>fMovimentos[DepositoID]</td><td>dDepositos[DepositoID]</td><td>Ativo</td></tr>
+<tr><td class="n">3</td><td>fMovimentos[Data]</td><td>dCalendario[Data]</td><td>Ativo</td></tr>
+<tr><td class="n">4</td><td>fDemanda[ItemID]</td><td>dItens[ItemID]</td><td>Ativo</td></tr>
+<tr><td class="n">5</td><td>fDemanda[ClienteID]</td><td>dClientes[ClienteID]</td><td>Ativo</td></tr>
+<tr><td class="n">6</td><td>fDemanda[DataPedido]</td><td>dCalendario[Data]</td><td>Ativo</td></tr>
+<tr><td class="n">7</td><td>fDemanda[DataEntrega]</td><td>dCalendario[Data]</td><td><strong>Inativo</strong></td></tr>
+<tr><td class="n">8</td><td>fProducao[ItemID]</td><td>dItens[ItemID]</td><td>Ativo</td></tr>
+<tr><td class="n">9</td><td>fProducao[LinhaID]</td><td>dLinhas[LinhaID]</td><td>Ativo</td></tr>
+<tr><td class="n">10</td><td>fProducao[DataConclusao]</td><td>dCalendario[Data]</td><td>Ativo</td></tr>
+<tr><td class="n">11</td><td>fPlanoProducao[ItemID]</td><td>dItens[ItemID]</td><td>Ativo</td></tr>
+<tr><td class="n">12</td><td>fPlanoProducao[Mes]</td><td>dCalendario[Data]</td><td>Ativo</td></tr>
+<tr><td class="n">13</td><td>fCompras[ItemID]</td><td>dItens[ItemID]</td><td>Ativo</td></tr>
+<tr><td class="n">14</td><td>fCompras[FornecedorID]</td><td>dFornecedores[FornecedorID]</td><td>Ativo</td></tr>
+<tr><td class="n">15</td><td>fCompras[DataPedido]</td><td>dCalendario[Data]</td><td>Ativo</td></tr>
+</table></div>
+
+<div class="quadro chao"><span class="rotulo">Por que a data de conclusão na produção?</span>
+Uma OP tem três datas (abertura, prevista e conclusão). A ativa deve ser a da pergunta mais frequente. Para comparar <em>produzido</em> com <em>plano</em>, o que importa é <strong>quando a produção ficou pronta</strong>. As OPs ainda abertas têm a data de conclusão vazia e quantidade boa zero.</div>
+
+<h3>E a estrutura de produto (BOM)?</h3>
+<p><code>bEstrutura</code> aponta <strong>duas vezes</strong> para itens: o pai e o componente. As duas colunas não podem estar ativas em relação à mesma <code>dItens</code> sem gerar ambiguidade. Neste módulo, deixe-a <strong>sem relacionamento</strong>. Ela será usada no Módulo 11 para calcular a necessidade de materiais.</p>
+
+<h2 id="calendario">4.4 A tabela calendário</h2>
+<p>As datas de uma fato têm buracos: não há produção no domingo. Para acumular, comparar períodos e calcular saldo de estoque, você precisa de uma tabela <strong>contínua</strong>, com uma linha por dia.</p>
+<ol>
+<li>Em <strong>Modelagem &gt; Nova tabela</strong>, cole:</li>
+</ol>
+<pre><code>dCalendario =
+VAR _Inicio = DATE(YEAR(MIN(fMovimentos[Data])), 1, 1)
+VAR _Fim = DATE(YEAR(MAX(fMovimentos[Data])), 12, 31)
+RETURN
+SELECTCOLUMNS(
+    CALENDAR(_Inicio, _Fim),
+    "Data", [Date],
+    "Ano", YEAR([Date]),
+    "Trimestre", "T" & QUARTER([Date]),
+    "MesNum", MONTH([Date]),
+    "Mes", FORMAT([Date], "mmm", "pt-BR"),
+    "AnoMes", FORMAT([Date], "yyyy-MM"),
+    "SemanaISO", WEEKNUM([Date], 21),
+    "DiaSemanaNum", WEEKDAY([Date], 2),
+    "DiaSemana", FORMAT([Date], "ddd", "pt-BR"),
+    "DiaUtil", IF(WEEKDAY([Date], 2) &lt;= 5, 1, 0)
+)</code></pre>
+<ol start="2">
+<li>Selecione a tabela e use <strong>Marcar como tabela de datas</strong>, escolhendo a coluna <code>Data</code>.</li>
+<li>Selecione <code>Mes</code> e use <strong>Classificar por coluna &gt; MesNum</strong>. Faça o mesmo com <code>DiaSemana</code> e <code>DiaSemanaNum</code>.</li>
+<li>Crie os relacionamentos 3, 6, 7, 10, 12 e 15.</li>
+</ol>
+<div class="quadro"><span class="rotulo">Limite desta versão</span>
+<code>DiaUtil</code> considera apenas fins de semana. Em um calendário real de fábrica, acrescente feriados, férias coletivas e paradas programadas, de preferência em uma tabela mantida pelo PCP.</div>
+
+<h2 id="grao">4.5 Granularidades diferentes: plano × realizado</h2>
+<p>O plano é <strong>mensal por item</strong>. A demanda é <strong>diária, por item e cliente</strong>. Elas se comparam apenas pelas dimensões que têm em comum: item (e seus grupos) e tempo (em nível de mês ou acima). Por convenção, o plano é lançado no <strong>dia 1</strong> do mês.</p>
+<h3>Preveja antes de conferir</h3>
+<p>O que acontece se você montar uma tabela com <code>dClientes[Cliente]</code> e a soma de <code>fPlanoProducao[QtdPlano]</code>?</p>
+<details><summary>Ver resposta</summary>
+<p>Todas as linhas mostram o <strong>mesmo valor</strong>: o plano total. Não há caminho de relacionamento entre cliente e plano, então o filtro de cliente não o alcança. O número não está “errado” no cálculo; a <strong>pergunta</strong> é que não faz sentido, porque o plano não é feito por cliente.</p></details>
+<p>E com <code>dCalendario[Data]</code> dia a dia?</p>
+<details><summary>Ver resposta</summary>
+<p>O plano aparece inteiro no dia 1 e fica vazio nos demais. Compare plano e realizado sempre por <strong>mês ou acima</strong>.</p></details>
+
+<h2 id="amigavel">4.6 Acabamento do modelo</h2>
+<div class="tabela"><table>
+<tr><th>Ação</th><th>Onde aplicar</th></tr>
+<tr><td><strong>Ocultar</strong> chaves e IDs</td><td>Todas as colunas terminadas em ID, nas fatos e dimensões</td></tr>
+<tr><td>Ocultar datas das fatos</td><td>As que se relacionam com o calendário. Use sempre dCalendario nos visuais</td></tr>
+<tr><td>Resumo padrão: <strong>Não resumir</strong></td><td>IDs, LeadTimeDias, TempoPadraoMin, EstoqueSeguranca, LoteMinimo, CustoPadrao</td></tr>
+<tr><td>Formato</td><td>Custos e preços em R$ com 2 casas; datas em dd/mm/aaaa</td></tr>
+<tr><td>Hierarquia</td><td>Em dItens: Tipo &gt; Grupo &gt; Item</td></tr>
+</table></div>
+<div class="quadro alerta"><span class="rotulo">Atenção: unidades misturadas</span>
+O estoque tem unidades (UN), metros (M), metros quadrados (M2) e quilos (KG). <strong>Somar quantidades de unidades diferentes não significa nada.</strong> Mostre quantidade sempre por item (ou dentro de uma mesma unidade) e use <strong>valor em R$</strong> para totalizar o estoque.</div>
+
+<h2 id="exercicio">Exercício e gabarito</h2>
+<p>Monte o modelo completo e confira os números abaixo arrastando as colunas para visuais de tabela. Se algum não bater, o erro está no modelo ou nos tipos de dados.</p>
+<ol>
+<li>Quantas linhas tem <code>dCalendario</code>?</li>
+<li><code>dItens[Grupo]</code> com a soma de <code>fDemanda[QtdPedida]</code>.</li>
+<li><code>dCalendario[Ano]</code> com a soma de <code>QtdPlano</code> e a soma de <code>QtdBoa</code>.</li>
+<li><code>dCalendario[Ano]</code> com a soma de <code>QtdAtendida</code>.</li>
+</ol>
+<details><summary>Ver gabarito</summary>
+<p><strong>1.</strong> 730 linhas (01/01/2025 a 31/12/2026).</p>
+<p><strong>2.</strong></p>
+<div class="tabela"><table><tr><th>Grupo</th><th class="n">QtdPedida</th></tr><tr><td>Cadeiras</td><td class="n">32.006</td></tr><tr><td>Estantes</td><td class="n">11.260</td></tr><tr><td>Mesas</td><td class="n">7.508</td></tr><tr><th>Total</th><th class="n">50.774</th></tr></table></div>
+<p>Os grupos de matéria-prima não aparecem porque não têm pedidos de venda.</p>
+<p><strong>3 e 4.</strong></p>
+<div class="tabela"><table><tr><th>Ano</th><th class="n">QtdPlano</th><th class="n">QtdBoa</th><th class="n">QtdAtendida</th></tr><tr><td>2025</td><td class="n">26.400</td><td class="n">23.025</td><td class="n">24.317</td></tr><tr><td>2026 (até out.)</td><td class="n">23.870</td><td class="n">23.242</td><td class="n">22.639</td></tr><tr><th>Total</th><th class="n">50.270</th><th class="n">46.267</th><th class="n">46.956</th></tr></table></div>
+<p><code>QtdAtendida</code> está agrupada pela <strong>data do pedido</strong>, que é o relacionamento ativo. Pela data de entrega, os valores por ano seriam outros.</p>
+<p>A quantidade atendida supera a produzida porque a fábrica começou o período com estoque.</p>
+</details>
+<p>Salve como <code>Modulo04_Modelo.pbix</code>. Você continuará nele no Módulo 5.</p>
+
+<h2 id="erros">Erros comuns</h2>
+<div class="tabela"><table>
+<tr><th>Sintoma</th><th>Causa provável</th><th>Correção</th></tr>
+<tr><td>Mesmo total em todas as linhas</td><td>Falta relacionamento entre a dimensão usada e a fato</td><td>Revise a tabela da seção 4.3</td></tr>
+<tr><td>Números por ano diferentes do gabarito</td><td>Relacionamento ativo na data errada</td><td>Confira os itens 6, 7 e 10</td></tr>
+<tr><td>Meses em ordem alfabética</td><td>Faltou classificar por coluna</td><td>Ordene Mes por MesNum</td></tr>
+<tr><td>Relacionamento muitos para muitos</td><td>Duas fatos ligadas diretamente</td><td>Apague e ligue cada fato à dimensão</td></tr>
+<tr><td>Soma de IDs ou de lead time</td><td>Resumo automático ligado</td><td>Defina “Não resumir”</td></tr>
+</table></div>
+
+<h2 id="checklist">Checklist de domínio</h2>
+<ul class="check">
+<li>Declaro a granularidade de cada tabela fato do modelo.</li>
+<li>Explico por que fatos não se relacionam diretamente.</li>
+<li>Explico o sentido do filtro usando o exemplo de dItens.</li>
+<li>Sei por que DataEntrega ficou com relacionamento inativo.</li>
+<li>Explico por que o plano não pode ser analisado por cliente ou por dia.</li>
+<li>Conferi todos os números do gabarito.</li>
+</ul>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>

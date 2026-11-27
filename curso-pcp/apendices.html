@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apêndices · Consulta rápida</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body><div class="layout"><nav class="lateral"></nav><main>
+
+<header class="capa"><div class="selo">Material de apoio</div><h1>Apêndices: consulta rápida</h1><p>Funções, solução de problemas, glossário e fontes.</p></header>
+
+<h2 id="dax">A. Funções DAX por finalidade</h2>
+<div class="tabela"><table><tr><th>Preciso…</th><th>Funções</th><th class="n">Módulo</th></tr>
+<tr><td>Agregar</td><td><code>SUM</code>, <code>AVERAGE</code>, <code>MIN</code>, <code>MAX</code>, <code>COUNTROWS</code>, <code>DISTINCTCOUNT</code></td><td class="n">5</td></tr>
+<tr><td>Calcular linha a linha</td><td><code>SUMX</code>, <code>AVERAGEX</code>, <code>RELATED</code></td><td class="n">5, 6</td></tr>
+<tr><td>Mudar filtros</td><td><code>CALCULATE</code>, <code>KEEPFILTERS</code>, <code>FILTER</code>, <code>REMOVEFILTERS</code></td><td class="n">5, 6</td></tr>
+<tr><td>Participação e ranking</td><td><code>ALL</code>, <code>ALLSELECTED</code>, <code>ALLEXCEPT</code>, <code>RANKX</code>, <code>TOPN</code></td><td class="n">6</td></tr>
+<tr><td>Tratar seleções e vazios</td><td><code>SELECTEDVALUE</code>, <code>HASONEVALUE</code>, <code>ISBLANK</code>, <code>COALESCE</code></td><td class="n">5, 6</td></tr>
+<tr><td>Decidir</td><td><code>IF</code>, <code>SWITCH</code>, <code>IN</code></td><td class="n">5, 7</td></tr>
+<tr><td>Comparar no tempo</td><td><code>TOTALYTD</code>, <code>SAMEPERIODLASTYEAR</code>, <code>DATEADD</code>, <code>DATESINPERIOD</code>, <code>DATEDIFF</code></td><td class="n">6, 12</td></tr>
+<tr><td>Dividir com segurança</td><td><code>DIVIDE</code></td><td class="n">5</td></tr>
+<tr><td>Ativar ou simular relações</td><td><code>USERELATIONSHIP</code>, <code>TREATAS</code></td><td class="n">6, 11</td></tr>
+<tr><td>Criar tabelas</td><td><code>CALENDAR</code>, <code>SELECTCOLUMNS</code>, <code>ADDCOLUMNS</code>, <code>SUMMARIZECOLUMNS</code>, <code>DATATABLE</code></td><td class="n">4, 6, 11</td></tr>
+<tr><td>Segurança e grupos de cálculo</td><td><code>USERPRINCIPALNAME</code>, <code>SELECTEDMEASURE</code></td><td class="n">10, 11</td></tr></table></div>
+
+<h2 id="indicadores">B. Indicadores do curso</h2>
+<div class="tabela"><table><tr><th>Indicador</th><th>Definição usada aqui</th><th>Principal cuidado</th></tr>
+<tr><td>Nível de atendimento</td><td>Qtd atendida ÷ qtd pedida de linhas encerradas</td><td>Não considera prazo</td></tr>
+<tr><td>OTIF</td><td>Linhas completas e no prazo ÷ linhas encerradas</td><td>Definição varia entre empresas</td></tr>
+<tr><td>Aderência ao plano</td><td>Qtd boa ÷ qtd planejada</td><td>Excesso em um item compensa falta em outro</td></tr>
+<tr><td>Refugo</td><td>Refugo ÷ (boas + refugo)</td><td>Não inclui retrabalho</td></tr>
+<tr><td>Saldo</td><td>Movimentos acumulados até a data</td><td>Não se soma entre datas</td></tr>
+<tr><td>Valor em estoque</td><td>Saldo × custo padrão</td><td>Não é custo médio contábil</td></tr>
+<tr><td>Cobertura</td><td>Saldo ÷ saída média diária de 90 dias corridos</td><td>Olha o passado; rupturas reduzem a saída</td></tr>
+<tr><td>Curva ABC</td><td>Consumo em valor, 12 meses: 80% / 95%</td><td>Não mede criticidade</td></tr>
+<tr><td>OEE</td><td>Disponibilidade × desempenho × qualidade</td><td>Depende das regras de apontamento</td></tr></table></div>
+
+<h2 id="problemas">C. Problemas comuns</h2>
+<div class="tabela"><table><tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr>
+<tr><td>Mesmo valor em todas as linhas</td><td>Sem relacionamento entre dimensão e fato</td><td>Revisar o modelo e a pergunta</td></tr>
+<tr><td>Total diferente da soma das linhas</td><td>Medida não aditiva</td><td>Verificar se o cálculo no total faz sentido</td></tr>
+<tr><td>Meses fora de ordem</td><td>Falta classificar por coluna</td><td>Ordenar Mes por MesNum</td></tr>
+<tr><td>Tempo vazio ou errado</td><td>Calendário ou coluna de data incorretos</td><td>Marcar a tabela e usar dCalendario[Data]</td></tr>
+<tr><td>“Um valor único não pode ser determinado”</td><td>Coluna sem agregação em uma medida</td><td>Usar SELECTEDVALUE, MAX ou iterar</td></tr>
+<tr><td>Relacionamento inativo</td><td>Outro caminho já está ativo</td><td>Revisar o modelo ou usar USERELATIONSHIP</td></tr>
+<tr><td>Erro ao converter número ou data</td><td>Localidade incorreta</td><td>Usar Alterar Tipo com localidade</td></tr>
+<tr><td>Acentos quebrados</td><td>Codificação</td><td>Testar UTF-8 ou 1252</td></tr>
+<tr><td>Atualização falhou</td><td>Credencial, caminho ou gateway</td><td>Ver histórico</td></tr>
+<tr><td>Relatório lento</td><td>Visuais, medidas ou modelo</td><td>Usar o Analisador de Desempenho</td></tr></table></div>
+
+<h2 id="glossario">D. Glossário</h2>
+<div class="tabela"><table><tr><th>Termo</th><th>Significado</th></tr>
+<tr><td>Backflush</td><td>Baixa automática dos componentes ao apontar a produção</td></tr>
+<tr><td>BOM</td><td>Estrutura de produto: componentes e quantidades</td></tr>
+<tr><td>Cardinalidade</td><td>Quantas linhas de cada lado se relacionam</td></tr>
+<tr><td>Contexto de filtro</td><td>Filtros que valem para um cálculo</td></tr>
+<tr><td>Contexto de linha</td><td>Avaliação linha a linha</td></tr>
+<tr><td>Estoque de segurança</td><td>Proteção contra variações de demanda e suprimento</td></tr>
+<tr><td>FEFO</td><td>O que vence primeiro sai primeiro</td></tr>
+<tr><td>Gateway</td><td>Ponte entre o Service e fontes que ele não alcança diretamente</td></tr>
+<tr><td>Granularidade</td><td>O que uma linha representa</td></tr>
+<tr><td>Lead time</td><td>Prazo entre pedir ou iniciar e ter disponível</td></tr>
+<tr><td>Medida semiaditiva</td><td>Soma em algumas dimensões, mas não no tempo</td></tr>
+<tr><td>MRP</td><td>Planejamento das necessidades de materiais</td></tr>
+<tr><td>OP</td><td>Ordem de produção</td></tr>
+<tr><td>RLS</td><td>Segurança em nível de linha</td></tr>
+<tr><td>S&amp;OP</td><td>Planejamento integrado de vendas e operações</td></tr>
+<tr><td>Transição de contexto</td><td>A linha atual vira filtro ao chamar CALCULATE ou uma medida</td></tr></table></div>
+
+<h2 id="fontes">E. Fontes</h2>
+<ul>
+<li><a href="https://sqlbi.com/blog/marco/2020/05/20/standard-dax-separators-in-power-bi-desktop">SQLBI: separadores DAX padrão</a></li>
+<li><a href="https://powerbi.microsoft.com/blog/deprecating-power-bi-qa">Microsoft: descontinuação do Q&amp;A</a></li>
+<li><a href="https://powerbi.microsoft.com/pt-br/blog/author/ruiromano">Blog do Power BI: PBIR e TMDL</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-bi/fundamentals/whats-new">Microsoft Learn: novidades do Power BI</a></li>
+</ul>
+<p>As referências vêm do material original de novembro de 2026. O Power BI muda com frequência: botões, recursos e licenciamento podem diferir na sua versão.</p>
+
+<div class="rodape"></div>
+</main></div><script src="assets/curso.js"></script></body></html>
